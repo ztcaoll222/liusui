@@ -1,0 +1,1189 @@
+{
+  "schema": 1,
+  "officialAt": 1797982594660,
+  "checkedAt": 1797982594660,
+  "versionsAt": 1797982594660,
+  "calendarAt": 1797982594660,
+  "timelineAt": 1797982594660,
+  "events": [
+    {
+      "id": "wuwa",
+      "at": 1799892000000,
+      "kind": "pool",
+      "title": "4.0 第二期卡池「沙与泪的晨曲」（露希尔 + 清宵、达妮娅复刻）",
+      "url": "https://mc.kurogames.com/main/news/detail/6007",
+      "source": "timeline"
+    },
+    {
+      "id": "hsr",
+      "at": 1799812800000,
+      "kind": "pool",
+      "title": "4.8 活动跃迁：砂金•戏浪（下半）",
+      "url": "https://www.miyoushe.com/sr/article/80382403",
+      "source": "timeline"
+    },
+    {
+      "id": "arknights",
+      "at": 1798732800000,
+      "kind": "pool",
+      "title": "「跨年欢庆·同心」限时寻访",
+      "url": "https://ak.hypergryph.com/news/9670",
+      "source": "timeline"
+    },
+    {
+      "id": "nikki3",
+      "at": 1798664400000,
+      "kind": "pool",
+      "title": "复刻·夏日梦乐园（泳池游乐园主题小屋）",
+      "url": "https://qjnn.qq.com/webplat/info/news_version3/11785/23142/23143/23146/m14777/202612/994565.shtml",
+      "source": "timeline"
+    },
+    {
+      "id": "r1999",
+      "at": 1798664400000,
+      "kind": "pool",
+      "title": "活动征集【千枝绿的洒落】诺格青枝UP",
+      "url": "https://www.bilibili.com/opus/1277460714975395845",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "light",
+      "at": 1798146000000,
+      "kind": "pool",
+      "title": "限定收信「自此光影同行」",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=dd770ed0-8bf5-4c6a-9930-8445eb197a45",
+      "source": "timeline"
+    },
+    {
+      "id": "producer",
+      "title": "喜盈年：许愿树新岁主题SSR羁绊",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/884416915462687765",
+      "at": 1798084800000,
+      "kind": "pool",
+      "approximate": true
+    },
+    {
+      "id": "r1999",
+      "at": 1798059600000,
+      "kind": "pool",
+      "title": "限时征集【湖的礼遇】金纺锭自选六星",
+      "url": "https://www.bilibili.com/opus/1277460714975395845",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "arknights",
+      "at": 1798056000000,
+      "kind": "pool",
+      "title": "「跨年欢庆·中坚」限时寻访",
+      "url": "https://ak.hypergryph.com/news/7359",
+      "source": "timeline"
+    },
+    {
+      "id": "ddlezj",
+      "title": "指定精选使徒",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/881933325604751694",
+      "at": 1798052400000,
+      "kind": "pool"
+    },
+    {
+      "id": "czn",
+      "title": "战员营救 · 艾瑟娅",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/883101823244699290",
+      "at": 1798002000000,
+      "kind": "pool",
+      "approximate": true
+    },
+    {
+      "id": "hsr",
+      "kind": "pool",
+      "title": "「晴音和鸣」角色活动跃迁：知更鸟•晴歌（记忆•风）",
+      "at": 1797991200000,
+      "source": "calendar"
+    },
+    {
+      "id": "hsr",
+      "kind": "version",
+      "title": "4.8.0",
+      "at": 1797976648000,
+      "source": "apple"
+    },
+    {
+      "id": "nikke",
+      "title": "限时招募预告 | 全新妮姬「吉萝婷：寒冬杀手」即将登场",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/884008007120191858",
+      "at": 1797969600000,
+      "kind": "pool"
+    },
+    {
+      "id": "pjsk",
+      "kind": "pool",
+      "title": "[镜音铃]HAPPY ANNIVERSARY 2026招募",
+      "at": 1797955200000,
+      "source": "calendar"
+    },
+    {
+      "id": "light",
+      "kind": "version",
+      "title": "2.0.0",
+      "at": 1797921027000,
+      "source": "apple"
+    },
+    {
+      "id": "gachaparty",
+      "title": "冬雪招募",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/884521545630747271",
+      "at": 1797912000000,
+      "kind": "pool",
+      "approximate": true
+    },
+    {
+      "id": "cytq",
+      "kind": "pool",
+      "title": "火属性精选扭蛋举办中！",
+      "at": 1797908400000,
+      "source": "calendar"
+    },
+    {
+      "id": "duet",
+      "title": "摘星祈月 · 外观编织",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/882719919592965665",
+      "at": 1797904800000,
+      "kind": "pool"
+    },
+    {
+      "id": "r1999",
+      "at": 1797886800000,
+      "kind": "pool",
+      "title": "轮换征集【烈火悬流无尽】赫多涅UP",
+      "url": "https://www.bilibili.com/opus/1283769162903060537",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "wuwa",
+      "kind": "version",
+      "title": "4.0.0",
+      "at": 1797884122000,
+      "source": "apple"
+    },
+    {
+      "id": "wuwa",
+      "kind": "pool",
+      "title": "角色活动唤取 · 安娜、炽霞、莫特斐、灯灯、爱弥斯、莫宁",
+      "at": 1797883200000,
+      "source": "calendar"
+    },
+    {
+      "id": "nikki4",
+      "kind": "version",
+      "title": "6.1.2754327",
+      "at": 1797846883000,
+      "source": "apple"
+    },
+    {
+      "id": "stellasora",
+      "kind": "pool",
+      "title": "「随愿启航的幸福气球」：飞越青空",
+      "at": 1797844200000,
+      "source": "calendar"
+    },
+    {
+      "id": "ensemble",
+      "title": "「Bright me up!!招募 Stage：凛月」即将开启",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/883313486875068112",
+      "at": 1797825600000,
+      "kind": "pool"
+    },
+    {
+      "id": "pjsk",
+      "kind": "pool",
+      "title": "The Light We Found招募",
+      "at": 1797825600000,
+      "source": "calendar"
+    },
+    {
+      "id": "pjsk",
+      "kind": "pool",
+      "title": "[复刻]彷徨的隐士之路招募",
+      "at": 1797652800000,
+      "source": "calendar"
+    },
+    {
+      "id": "kedr",
+      "title": "1218轮播动员池更新预告",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/882619591128255462",
+      "at": 1797541200000,
+      "kind": "pool"
+    },
+    {
+      "id": "love",
+      "at": 1797541200000,
+      "kind": "pool",
+      "title": "限时复刻卡池「夏以昼·万鬼行绝」五星日冕思念复刻",
+      "url": "https://www.bilibili.com/opus/1282277114924498947",
+      "source": "timeline"
+    },
+    {
+      "id": "bh2",
+      "kind": "version",
+      "title": "13.5.3",
+      "at": 1797498707000,
+      "source": "apple"
+    },
+    {
+      "id": "ba-cn",
+      "kind": "pool",
+      "title": "限时限定招募 · 玲纱(魔法)、铃美(魔法)、皋月、千明",
+      "at": 1797487200000,
+      "source": "calendar",
+      "approximate": true
+    },
+    {
+      "id": "ddlezj",
+      "title": "全新使徒【欧珀】限时概率上升",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/881933325604751694",
+      "at": 1797480000000,
+      "kind": "pool",
+      "approximate": true
+    },
+    {
+      "id": "hlr",
+      "title": "[世界优选·幻晶都市]画廊复刻",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/882318335931319032",
+      "at": 1797480000000,
+      "kind": "pool",
+      "approximate": true
+    },
+    {
+      "id": "nte",
+      "at": 1797476400000,
+      "kind": "pool",
+      "title": "「流形理论」限定棋盘·妮夏（1.6 上半）",
+      "url": "https://yh.wanmei.com/news/gamebroad/20261216/265608.html",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "zspms",
+      "kind": "pool",
+      "title": "100%UP：卡俄斯·卡俄斯、提安马特",
+      "at": 1797476400000,
+      "source": "calendar"
+    },
+    {
+      "id": "wd",
+      "kind": "version",
+      "title": "6.3.0",
+      "at": 1797465688000,
+      "source": "apple"
+    },
+    {
+      "id": "zspms",
+      "kind": "version",
+      "title": "7.0",
+      "at": 1797458497000,
+      "source": "apple"
+    },
+    {
+      "id": "arknights",
+      "kind": "pool",
+      "title": "干员轮换卡池200：维娜·维多利亚、阿斯卡纶、火哨、晓歌、子月",
+      "at": 1797451200000,
+      "source": "calendar"
+    },
+    {
+      "id": "bjhl",
+      "kind": "pool",
+      "title": "常态共鸣·崔远之",
+      "at": 1797451200000,
+      "source": "calendar"
+    },
+    {
+      "id": "nte",
+      "kind": "version",
+      "title": "1.6.0",
+      "at": 1797447895000,
+      "source": "apple"
+    },
+    {
+      "id": "bh2",
+      "kind": "pool",
+      "title": "莱茵的清算 · 奎托斯的残暴、布拉基之诗、短歌行、贝努鸟的祝福",
+      "at": 1797436800000,
+      "source": "calendar"
+    },
+    {
+      "id": "p5x",
+      "kind": "pool",
+      "title": "限时角色复刻",
+      "at": 1797436800000,
+      "source": "calendar",
+      "approximate": true
+    },
+    {
+      "id": "promilia",
+      "kind": "pool",
+      "title": "羁点观测「一刃入鞘」：斩尽妖影",
+      "at": 1797436800000,
+      "source": "calendar"
+    },
+    {
+      "id": "arknights",
+      "at": 1797408000000,
+      "kind": "pool",
+      "title": "「现实之上六百米」限时寻访复刻（娜斯提／响石／嘉辛塔）",
+      "url": "https://ak.hypergryph.com/news/4912",
+      "source": "timeline"
+    },
+    {
+      "id": "hl",
+      "at": 1797408000000,
+      "kind": "pool",
+      "title": "「致我的主角」限时建造",
+      "url": "https://wiki.biligame.com/blhx/2026年12月16日10:00港区改建",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "wqmt",
+      "kind": "pool",
+      "title": "明轨将追：玛格丽塔、希露妲、露米娜、加洛法诺",
+      "at": 1797400800000,
+      "source": "calendar"
+    },
+    {
+      "id": "endfield",
+      "kind": "pool",
+      "title": "「绯红瑰宝」重构寻访 · 洛茜",
+      "at": 1797393600000,
+      "source": "calendar"
+    },
+    {
+      "id": "wxnn",
+      "kind": "pool",
+      "title": "藏于匣中的夜",
+      "at": 1797390000000,
+      "source": "calendar"
+    },
+    {
+      "id": "cross",
+      "kind": "version",
+      "title": "3.6.0",
+      "at": 1797378377000,
+      "source": "apple"
+    },
+    {
+      "id": "genshin",
+      "kind": "pool",
+      "title": "「极夜初晓时」110期角色活动祈愿 · 安娜丝塔夏、达妮卡",
+      "at": 1797372000000,
+      "source": "calendar"
+    },
+    {
+      "id": "genshin",
+      "kind": "version",
+      "title": "7.3.0",
+      "at": 1797371136000,
+      "source": "apple"
+    },
+    {
+      "id": "tof",
+      "kind": "version",
+      "title": "6.6.0",
+      "at": 1797350588000,
+      "source": "apple"
+    },
+    {
+      "id": "beyond",
+      "kind": "version",
+      "title": "1.3.4",
+      "at": 1797320792000,
+      "source": "apple"
+    },
+    {
+      "id": "gf2",
+      "kind": "pool",
+      "title": "莉丝贝特、莉塔拉、科谢尼娅限时概率UP活动现已开启！",
+      "at": 1797307200000,
+      "source": "calendar",
+      "approximate": true
+    },
+    {
+      "id": "reso",
+      "kind": "version",
+      "title": "1.7.3",
+      "at": 1797305273000,
+      "source": "apple"
+    },
+    {
+      "id": "yslz",
+      "kind": "pool",
+      "title": "追光·霜雪颂歌：糖霜颂歌、鹤仙渡、青叶迷途、顾苏澄",
+      "at": 1797300000000,
+      "source": "calendar"
+    },
+    {
+      "id": "gachaparty",
+      "kind": "version",
+      "title": "1.0.38",
+      "at": 1797274468000,
+      "source": "apple"
+    },
+    {
+      "id": "uma-cn",
+      "kind": "pool",
+      "title": "养成优俊少女新登场！3周年庆典 自定义精选 协助卡招募同时",
+      "at": 1797134400000,
+      "source": "calendar"
+    },
+    {
+      "id": "ensemble",
+      "title": "「复刻招募！假日篇」即将开启！",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/880060931160147898",
+      "at": 1797048000000,
+      "kind": "pool"
+    },
+    {
+      "id": "pjsk",
+      "kind": "pool",
+      "title": "[夹克]服装特惠招募",
+      "at": 1797048000000,
+      "source": "calendar"
+    },
+    {
+      "id": "wd",
+      "kind": "pool",
+      "title": "轮替女神之影 · 迷津、醉意入怀、碧蓝之间、弦外之音",
+      "at": 1796958000000,
+      "source": "calendar"
+    },
+    {
+      "id": "fgo",
+      "kind": "pool",
+      "title": "「第2部 终章」开幕！ 从者全骑推荐召唤",
+      "at": 1796900400000,
+      "source": "calendar"
+    },
+    {
+      "id": "silver",
+      "kind": "version",
+      "title": "1.0.2",
+      "at": 1796889600000,
+      "source": "apple"
+    },
+    {
+      "id": "hl",
+      "kind": "version",
+      "title": "9.8.3",
+      "at": 1796871687000,
+      "source": "apple"
+    },
+    {
+      "id": "r1999",
+      "kind": "pool",
+      "title": "「当夜也餍足」活动征集 · 爱丝琳、夏利、恐怖通",
+      "at": 1796868000000,
+      "source": "calendar"
+    },
+    {
+      "id": "zspms",
+      "kind": "pool",
+      "title": "70%UP · 誓焰、极锋、铮骨",
+      "at": 1796857200000,
+      "source": "calendar"
+    },
+    {
+      "id": "r1999",
+      "kind": "version",
+      "title": "4.2.0",
+      "at": 1796856967000,
+      "source": "apple"
+    },
+    {
+      "id": "love",
+      "at": 1796850000000,
+      "kind": "pool",
+      "title": "限时复刻卡池「黎深·脉脉倾音」",
+      "url": "https://www.bilibili.com/opus/1279308429215662112",
+      "source": "timeline"
+    },
+    {
+      "id": "arknights",
+      "kind": "pool",
+      "title": "中坚干员轮换卡池79：嵯峨、赫拉格、守林人、风丸、濯尘芙蓉",
+      "at": 1796846400000,
+      "source": "calendar"
+    },
+    {
+      "id": "reso",
+      "kind": "pool",
+      "title": "异界招募：梅贝尔",
+      "at": 1796832000000,
+      "source": "calendar"
+    },
+    {
+      "id": "wqmt",
+      "kind": "pool",
+      "title": "寂宇燃星：叶文洁、卡米利安、卡瓦卡瓦、塔利娅",
+      "at": 1796796000000,
+      "source": "calendar"
+    },
+    {
+      "id": "beyond",
+      "title": "城市漫步日程 | 此情久长开放内容一览 · 侧影感召",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/879698956081171615",
+      "at": 1796788800000,
+      "kind": "pool",
+      "approximate": true
+    },
+    {
+      "id": "pjsk",
+      "kind": "version",
+      "title": "6.4.2",
+      "at": 1796713425000,
+      "source": "apple"
+    },
+    {
+      "id": "yslz",
+      "kind": "pool",
+      "title": "追光·青羽醉华 · 醉引青鸾、墨羽龙吟、萌熊漫旅、顾苏澄",
+      "at": 1796695200000,
+      "source": "calendar"
+    },
+    {
+      "id": "light",
+      "at": 1796504400000,
+      "kind": "pool",
+      "title": "限定收信「异日来客」（查理苏・天生王牌）",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=8cb21215-7fc1-491a-90db-66e03764dc08",
+      "source": "timeline"
+    },
+    {
+      "id": "nikki3",
+      "at": 1796504400000,
+      "kind": "pool",
+      "title": "复刻·梦之协奏曲（化妆室主题小屋）",
+      "url": "https://qjnn.qq.com/webplat/info/news_version3/11785/23142/23143/23146/m14777/202611/993670.shtml",
+      "source": "timeline"
+    },
+    {
+      "id": "yslz",
+      "kind": "version",
+      "title": "2.5.7",
+      "at": 1796374552000,
+      "source": "apple"
+    },
+    {
+      "id": "bh3",
+      "kind": "pool",
+      "title": "自寰天而下的长阶丨服装补给限时开启！",
+      "at": 1796356800000,
+      "source": "calendar"
+    },
+    {
+      "id": "yys",
+      "kind": "version",
+      "title": "2.8.95",
+      "at": 1796351627000,
+      "source": "apple"
+    },
+    {
+      "id": "planet",
+      "kind": "pool",
+      "title": "星海唤舟「云摇晴空」「乌有雨」",
+      "at": 1796346000000,
+      "source": "calendar"
+    },
+    {
+      "id": "kedr",
+      "title": "1204轮播动员池更新预告",
+      "source": "official",
+      "url": "https://www.taptap.cn/moment/877503972552739377",
+      "at": 1796331600000,
+      "kind": "pool"
+    },
+    {
+      "id": "reso",
+      "kind": "pool",
+      "title": "联运招募 · 爱弥儿",
+      "at": 1796313600000,
+      "source": "calendar",
+      "approximate": true
+    },
+    {
+      "id": "producer",
+      "kind": "version",
+      "title": "1.41.1205",
+      "at": 1796292664000,
+      "source": "apple"
+    },
+    {
+      "id": "bjhl",
+      "kind": "pool",
+      "title": "启明潜航·言雀 司旸 崔远之",
+      "at": 1796263200000,
+      "source": "calendar"
+    },
+    {
+      "id": "wuwa",
+      "at": 1796263200000,
+      "kind": "pool",
+      "title": "3.8 第二期卡池「牵翎祈万声」（秧秧·玄翎、穗穗、绯雪复刻）",
+      "url": "https://www.taptap.cn/moment/877148541405888579",
+      "source": "timeline"
+    },
+    {
+      "id": "pengpeng",
+      "kind": "version",
+      "title": "1.0.70",
+      "at": 1796231241000,
+      "source": "apple"
+    },
+    {
+      "id": "silver-blood",
+      "kind": "version",
+      "title": "1.4.1",
+      "at": 1796220298000,
+      "source": "apple"
+    },
+    {
+      "id": "arknights",
+      "at": 1796184000000,
+      "kind": "pool",
+      "title": "「惊奇幻想夜」限时寻访（莫菲丝／罗兰／杏仁）",
+      "url": "https://ak.hypergryph.com/news/4913",
+      "source": "timeline"
+    },
+    {
+      "id": "hsr",
+      "at": 1796184000000,
+      "kind": "pool",
+      "title": "4.7 活动跃迁（其二）（黄泉・丹恒•饮月・景元复刻）",
+      "url": "https://sr.mihoyo.com/news/167547",
+      "source": "timeline"
+    },
+    {
+      "id": "arknights",
+      "kind": "version",
+      "title": "2.8.01",
+      "at": 1796162412000,
+      "source": "apple"
+    },
+    {
+      "id": "zzz",
+      "kind": "pool",
+      "title": "「燃夜为昼」频段 · 挽昼、知更鸟",
+      "at": 1796162400000,
+      "source": "calendar",
+      "approximate": true
+    },
+    {
+      "id": "zzz",
+      "kind": "version",
+      "title": "3.4.0",
+      "at": 1796161890000,
+      "source": "apple"
+    },
+    {
+      "id": "planet",
+      "kind": "version",
+      "title": "1.0.0",
+      "at": 1796075978000,
+      "source": "apple"
+    },
+    {
+      "id": "promilia",
+      "kind": "version",
+      "title": "1.0.2",
+      "at": 1795841169000,
+      "source": "apple"
+    },
+    {
+      "id": "light",
+      "at": 1795813200000,
+      "kind": "pool",
+      "title": "限定收信「欲望街车」（陆沉・末路罗曼）",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=2307d7c9-7cb5-4318-a21a-fcfbc4a0afdc",
+      "source": "timeline"
+    },
+    {
+      "id": "nikki3",
+      "at": 1795726800000,
+      "kind": "pool",
+      "title": "极光暖宿（极光雪屋主题小屋）",
+      "url": "https://qjnn.qq.com/webplat/info/news_version3/11785/23142/23143/23146/m14777/202611/993671.shtml",
+      "source": "timeline"
+    },
+    {
+      "id": "wxnn",
+      "kind": "version",
+      "title": "3.0.1",
+      "at": 1795714476000,
+      "source": "apple"
+    },
+    {
+      "id": "nte",
+      "at": 1795662000000,
+      "kind": "pool",
+      "title": "「离线的算式」限定棋盘·Exe（1.5 下半）",
+      "url": "https://yh.wanmei.com/news/gamebroad/20261125/265226.html",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "bh3",
+      "kind": "version",
+      "title": "9.2.0",
+      "at": 1795642222000,
+      "source": "apple"
+    },
+    {
+      "id": "reso",
+      "kind": "pool",
+      "title": "特设招募：菲妮娅·烁梦",
+      "at": 1795622400000,
+      "source": "calendar"
+    },
+    {
+      "id": "endfield",
+      "kind": "pool",
+      "title": "「锻砧、行囊与蜜糖」特许寻访 · 小刻、洛茜",
+      "at": 1795561200000,
+      "source": "calendar"
+    },
+    {
+      "id": "endfield",
+      "kind": "version",
+      "title": "1.7.2",
+      "at": 1795558456000,
+      "source": "apple"
+    },
+    {
+      "id": "genshin",
+      "at": 1795514400000,
+      "kind": "pool",
+      "title": "7.2 活动祈愿第二期（兹白・莉奈娅）",
+      "url": "https://ys.mihoyo.com/main/news/detail/167426",
+      "source": "timeline"
+    },
+    {
+      "id": "hl",
+      "at": 1795507200000,
+      "kind": "pool",
+      "title": "「真理学院的转校生」限时建造",
+      "url": "https://wiki.biligame.com/blhx/2026年11月24日10:00港区改建",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "reso",
+      "kind": "pool",
+      "title": "异界招募：爱丽丝",
+      "at": 1795449600000,
+      "source": "calendar"
+    },
+    {
+      "id": "pjsk",
+      "kind": "pool",
+      "title": "[感谢有你的「世界」]免费招募 · [感谢有你的世界]免费",
+      "at": 1795147200000,
+      "source": "calendar"
+    },
+    {
+      "id": "light",
+      "at": 1795035600000,
+      "kind": "pool",
+      "title": "限定收信「澈夜独白」（萧逸・倾杯纵欢）",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=767f75f3-62b4-4da0-b328-c625b42826bc",
+      "source": "timeline"
+    },
+    {
+      "id": "nikke",
+      "kind": "version",
+      "title": "23.1.1",
+      "at": 1794949001000,
+      "source": "apple"
+    },
+    {
+      "id": "ensemble",
+      "kind": "version",
+      "title": "5.1.6313",
+      "at": 1794884240000,
+      "source": "apple"
+    },
+    {
+      "id": "reso",
+      "kind": "pool",
+      "title": "异界招募：小红帽",
+      "at": 1794844800000,
+      "source": "calendar"
+    },
+    {
+      "id": "arknights",
+      "at": 1794729600000,
+      "kind": "pool",
+      "title": "联合行动特选干员定向寻访",
+      "url": "https://ak.hypergryph.com/news/0787",
+      "source": "timeline"
+    },
+    {
+      "id": "wuwa",
+      "at": 1794452400000,
+      "kind": "pool",
+      "title": "3.8 第一期卡池「盛放于昨日梦土的花朵」（莉莉 + 西格莉卡、仇远复刻）",
+      "url": "https://www.taptap.cn/moment/869528003246293506",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "arknights",
+      "at": 1794427200000,
+      "kind": "pool",
+      "title": "中坚甄选",
+      "url": "https://ak.hypergryph.com/news/0787",
+      "source": "timeline"
+    },
+    {
+      "id": "nikki3",
+      "at": 1794357000000,
+      "kind": "pool",
+      "title": "复刻·妙想茶话会（童话萌兔主题小屋）",
+      "url": "https://qjnn.qq.com/webplat/info/news_version3/11785/23142/23143/23146/m14777/202611/992975.shtml",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "wqmt",
+      "kind": "version",
+      "title": "2.5.2",
+      "at": 1794355569000,
+      "source": "apple"
+    },
+    {
+      "id": "hsr",
+      "at": 1794348000000,
+      "kind": "pool",
+      "title": "4.7 活动跃迁（其一）",
+      "url": "https://sr.mihoyo.com/news/167299",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "arknights",
+      "at": 1794124800000,
+      "kind": "pool",
+      "title": "卫戍寻访",
+      "url": "https://ak.hypergryph.com/news/0787",
+      "source": "timeline"
+    },
+    {
+      "id": "light",
+      "at": 1794085200000,
+      "kind": "pool",
+      "title": "限定收信「漆炬新影」",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=247bbd2e-3d4d-4ecb-83a1-7beb688be745",
+      "source": "timeline"
+    },
+    {
+      "id": "love",
+      "kind": "version",
+      "title": "6.5.0",
+      "at": 1793912263000,
+      "source": "apple"
+    },
+    {
+      "id": "ddlezj",
+      "kind": "version",
+      "title": "1.7.0",
+      "at": 1793850161000,
+      "source": "apple"
+    },
+    {
+      "id": "nte",
+      "at": 1793847600000,
+      "kind": "pool",
+      "title": "「回音特刊」弧盘研募·静候彩铃（1.5 上半）",
+      "url": "https://yh.wanmei.com/news/gamebroad/20261104/264869.html",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "genshin",
+      "at": 1793743200000,
+      "kind": "pool",
+      "title": "7.2 活动祈愿第一期（米提亚・芙宁娜）",
+      "url": "https://ys.mihoyo.com/main/news/detail/167191",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "nikki3",
+      "at": 1793653200000,
+      "kind": "pool",
+      "title": "复刻·克雷尔小屋（信鸽田园主题家具）",
+      "url": "https://qjnn.qq.com/webplat/info/news_version3/11785/23142/23143/23146/m14777/202610/992662.shtml",
+      "source": "timeline"
+    },
+    {
+      "id": "arknights",
+      "at": 1793505600000,
+      "kind": "pool",
+      "title": "限定寻访「将雪投火」",
+      "url": "https://ak.hypergryph.com/news/4916",
+      "source": "timeline"
+    },
+    {
+      "id": "light",
+      "at": 1793480400000,
+      "kind": "pool",
+      "title": "限定收信「旎梦伴天光」复刻Ⅰ",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=6fc5089b-f69d-4ec6-a64b-27de7fa1eab0",
+      "source": "timeline"
+    },
+    {
+      "id": "endfield",
+      "at": 1793246400000,
+      "kind": "pool",
+      "title": "「细枝申领」重构申领（落草）",
+      "url": "https://endfield.hypergryph.com/news/3893",
+      "source": "timeline"
+    },
+    {
+      "id": "epic7",
+      "kind": "version",
+      "title": "1.0.1023",
+      "at": 1793168000000,
+      "source": "apple"
+    },
+    {
+      "id": "p5x",
+      "kind": "version",
+      "title": "1.5.9",
+      "at": 1793158624000,
+      "source": "apple"
+    },
+    {
+      "id": "love",
+      "at": 1793048400000,
+      "kind": "pool",
+      "title": "限时卡池「祁煜·馥夜轻漾」五星思念限时UP许愿",
+      "url": "https://deepspace.papegames.com/news/87",
+      "source": "timeline"
+    },
+    {
+      "id": "light",
+      "at": 1792789200000,
+      "kind": "pool",
+      "title": "限定收信「云际漫游」（夏鸣星・时旅霁乡）",
+      "url": "https://love.qq.com/m/web202106/newsdetail.html?newsid=b6ac7878-5fe8-4532-9615-413db6d76285",
+      "source": "timeline"
+    },
+    {
+      "id": "hl",
+      "at": 1792656000000,
+      "kind": "pool",
+      "title": "「飓风与雾霭回廊」限时建造",
+      "url": "https://wiki.biligame.com/blhx/2026年10月22日10:00港区改建",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "wuwa",
+      "at": 1792634400000,
+      "kind": "pool",
+      "title": "3.7 第二期卡池「余心所向九死未悔」（锁暝 + 洛瑟菈、琳奈复刻）",
+      "url": "https://www.taptap.cn/moment/861624365911900497",
+      "source": "timeline"
+    },
+    {
+      "id": "hsr",
+      "at": 1792555200000,
+      "kind": "pool",
+      "title": "「我身即刃」千冶·刃复刻 + 「溯回忆象·灼尽炼狱的新骸」光锥跃迁（4.6 其二）",
+      "url": "https://sr.mihoyo.com/news/166950",
+      "source": "timeline"
+    },
+    {
+      "id": "stellasora",
+      "kind": "version",
+      "title": "2.0.0",
+      "at": 1792465796000,
+      "source": "apple"
+    },
+    {
+      "id": "duet",
+      "kind": "version",
+      "title": "1.7.0",
+      "at": 1792455159000,
+      "source": "apple"
+    },
+    {
+      "id": "endfield",
+      "at": 1792036800000,
+      "kind": "pool",
+      "title": "「万物更新」特许寻访（祀）",
+      "url": "https://endfield.hypergryph.com/news/8548",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "nte",
+      "at": 1792033200000,
+      "kind": "pool",
+      "title": "「灿烂的星」限定棋盘·明音凛（1.4 下半）",
+      "url": "https://yh.wanmei.com/news/gamebroad/20261014/264537.html",
+      "source": "timeline",
+      "approximate": true
+    },
+    {
+      "id": "genshin",
+      "at": 1791885600000,
+      "kind": "pool",
+      "title": "7.1版本活动祈愿预告第二期",
+      "url": "https://ys.mihoyo.com/main/news/detail/166763",
+      "source": "timeline"
+    },
+    {
+      "id": "love",
+      "at": 1791666000000,
+      "kind": "pool",
+      "title": "限时卡池「沈星回·愿得此瞬」",
+      "url": "https://deepspace.papegames.com/news/85",
+      "source": "timeline"
+    },
+    {
+      "id": "arknights",
+      "at": 1791518400000,
+      "kind": "pool",
+      "title": "「海渊巡游」限时寻访（昨日海）",
+      "url": "https://ak.hypergryph.com/news/5101",
+      "source": "timeline"
+    },
+    {
+      "id": "uma-cn",
+      "kind": "version",
+      "title": "2.0.5",
+      "at": 1791432054000,
+      "source": "apple"
+    },
+    {
+      "id": "cytq",
+      "kind": "version",
+      "title": "6.5.10",
+      "at": 1791427940000,
+      "source": "apple"
+    },
+    {
+      "id": "aether",
+      "kind": "version",
+      "title": "5.3.0",
+      "at": 1790678051000,
+      "source": "apple"
+    },
+    {
+      "id": "wuhuamixin",
+      "kind": "version",
+      "title": "3.4.6",
+      "at": 1790647295000,
+      "source": "apple"
+    },
+    {
+      "id": "bandori",
+      "kind": "version",
+      "title": "10.1.3",
+      "at": 1790647227000,
+      "source": "apple"
+    },
+    {
+      "id": "hlr",
+      "kind": "version",
+      "title": "1.0.52",
+      "at": 1789876908000,
+      "source": "apple"
+    },
+    {
+      "id": "gf2",
+      "kind": "version",
+      "title": "4.0",
+      "at": 1788220855000,
+      "source": "apple"
+    },
+    {
+      "id": "czn",
+      "kind": "version",
+      "title": "1.0.771",
+      "at": 1786413661000,
+      "source": "apple"
+    },
+    {
+      "id": "kedr",
+      "kind": "version",
+      "title": "1.1.0",
+      "at": 1785901819000,
+      "source": "apple"
+    },
+    {
+      "id": "yuan",
+      "kind": "version",
+      "title": "2.0.1151",
+      "at": 1785754480000,
+      "source": "apple"
+    },
+    {
+      "id": "princess",
+      "kind": "version",
+      "title": "11.7.2",
+      "at": 1785470821000,
+      "source": "apple"
+    },
+    {
+      "id": "ba-cn",
+      "kind": "version",
+      "title": "3.0.3",
+      "at": 1785391531000,
+      "source": "apple"
+    },
+    {
+      "id": "fgo",
+      "kind": "version",
+      "title": "2.129.0",
+      "at": 1784821155000,
+      "source": "apple"
+    },
+    {
+      "id": "nikki3",
+      "kind": "version",
+      "title": "13.1.0",
+      "at": 1784603071000,
+      "source": "apple"
+    },
+    {
+      "id": "snowbreak",
+      "kind": "version",
+      "title": "1.0.3.6.0",
+      "at": 1778137371000,
+      "source": "apple"
+    },
+    {
+      "id": "bjhl",
+      "kind": "version",
+      "title": "1.0.2",
+      "at": 1744833636000,
+      "source": "apple"
+    }
+  ]
+}
