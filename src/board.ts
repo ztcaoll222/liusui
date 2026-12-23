@@ -24,6 +24,7 @@ export interface Quote {
 
 export interface Row extends Quote {
   closingRank: number
+  droppedToday: boolean
   aboutToDrop: boolean
   history: number[]
   percent: number
@@ -237,16 +238,18 @@ export function pastDay(games: Game[], events: GameEvent[], time: number) {
 }
 
 export function boardAt(games: Game[], events: GameEvent[], time: number, history: Map<string, number[]>): Row[] {
-  const tomorrow = dayStart(time) + DAY
-  const relaunches = new Set(events.filter(e => e.at === tomorrow).map(e => e.id))
   const close = new Map(quotesAt(games, events, dayStart(time) - 1).map(row => [row.game.id, row.rank]))
   const before = new Map(quotesAt(games, events, time - HOUR).map(row => [row.game.id, row]))
   return quotesAt(games, events, time).map(row => {
     const previous = before.get(row.game.id)!
+    const closingRank = close.get(row.game.id)!
+    const droppedToday = row.updatedYesterday && !row.updatedToday && !row.passes.length
+      && row.rank - closingRank === NEXT_DAY_DROP
     return {
       ...row,
-      closingRank: close.get(row.game.id)!,
-      aboutToDrop: row.updatedToday ? !relaunches.has(row.game.id) : row.passes.length > 0,
+      closingRank,
+      droppedToday,
+      aboutToDrop: droppedToday && row.rank === 11,
       history: [...(history.get(row.game.id) ?? []), row.amount],
       percent: (row.amount / previous.amount - 1) * 100,
     }

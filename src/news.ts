@@ -92,7 +92,7 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
       '记者问榜一今天开了什么池，答曰「直播间许愿池」。',
     ], String(seed)))
   } else add(rows[0], leadStory(rows[0], minute))
-  const falling = rows.filter(r => r.updatedYesterday && !r.updatedToday && !r.passes.length && r.rank - r.closingRank === NEXT_DAY_DROP)
+  const falling = rows.filter(r => r.droppedToday)
   if (falling.length) {
     const f = falling[seed % falling.length]
     add(f, '昨收第 ' + f.closingRank + '，今报第 ' + f.rank + '。' + retreat[0])

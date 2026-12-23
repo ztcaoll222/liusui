@@ -528,7 +528,6 @@ dialog::backdrop { background: #16163664; backdrop-filter: blur(4px); }
   .entry .name:has(.over-tag) { grid-template-columns: max-content minmax(0, 1fr); column-gap: 4px; }
   .name-line:has(.over-tag) { display: contents; }
   .name-line:has(.over-tag) strong { grid-column: 1 / -1; }
-  .name-line:has(.over-tag) + .event-desc:has(.drop-tag) .event-kind { display: none; }
   .event-desc { font-size: 10px; }
   .event-desc .event-date { display: none; }
   .event-desc:has(.drop-tag) > span:not(.drop-tag) { overflow: hidden; text-overflow: ellipsis; }

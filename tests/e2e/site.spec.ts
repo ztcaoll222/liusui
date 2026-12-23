@@ -43,6 +43,7 @@ test('live table crosses a card opening, carries a 24-hour streak and applies ea
   await page.getByRole('button', { name: '继续模拟' }).click()
   await expect(page.locator('[data-game=hsr]')).toHaveAttribute('data-rank', '1')
   await expect(page.locator('[data-game=hsr] .over-tag')).toHaveText('超抖')
+  await expect(page.locator('.entry .drop-tag')).toHaveCount(0)
   await expect(page.locator('[data-game=douyin]')).toHaveAttribute('data-rank', '2')
   await expect(page.locator('[data-game=wuwa] .over-tag')).toHaveText('超腾')
   await expect(page.locator('[data-game=hsr] .event-desc')).toContainText('更新 + 换池')
@@ -56,15 +57,23 @@ test('live table crosses a card opening, carries a 24-hour streak and applies ea
   await expect(hsr.locator('.over-tag')).toHaveText('超抖')
   await expect(page.locator('[data-game=wuwa]')).toHaveAttribute('data-rank', '23')
   await expect(page.locator('[data-game=wuwa] .rank-diff')).toHaveText('▼10')
+  await expect(page.locator('.entry .drop-tag')).toHaveCount(0)
   await expect(page.locator('.dispatch')).toContainText('买量一停，连夜飞榜')
   await hsr.locator('.game').click()
   await expect(page.getByRole('dialog')).toContainText('跨日超抖中')
+  await expect(page.getByRole('dialog').locator('.drop-tag')).toHaveCount(0)
   await expect(page.getByRole('dialog')).toContainText('已拿下 24 小时档')
   await page.getByRole('button', { name: '关闭' }).click()
   await page.clock.fastForward(8 * HOUR)
   await expect(hsr).toHaveAttribute('data-rank', '11')
   await expect(hsr.locator('.rank-diff')).toHaveText('▼10')
   await expect(hsr.locator('.over-tag')).toHaveCount(0)
+  await expect(page.locator('.entry .drop-tag')).toHaveCount(1)
+  await expect(hsr.locator('.drop-tag')).toHaveText('即将飞榜')
+  await hsr.locator('.game').click()
+  await expect(page.getByRole('dialog').locator('.drop-tag')).toHaveText('即将飞榜')
+  await expect(page.getByRole('dialog')).toContainText('昨收第 1，今报第 11')
+  await page.getByRole('button', { name: '关闭' }).click()
   await expect(page.locator('[data-game=douyin]')).toHaveAttribute('data-rank', '1')
   await expect(page.locator('body')).not.toContainText('置顶')
 })
@@ -157,7 +166,7 @@ test('no viewport overflow or overlapping cells at common and breakpoint widths'
   }
 })
 
-test('empty day duty, live replacement, forecasting and the joke feed render together', async ({ page }) => {
+test('empty day duty and a new leader show no premature badge alongside the joke feed', async ({ page }) => {
   const firstEvent = { id: 'arknights', at: at + 7_000, kind: 'pool', title: '限时寻访', source: 'calendar' }
   const untilNoon = { ...seed, events: [...seed.events.filter(e => e.at < midnight), firstEvent] }
   await page.route(/\/data\.json(\?|$)/, r => r.fulfill({ json: untilNoon }))
@@ -176,7 +185,7 @@ test('empty day duty, live replacement, forecasting and the joke feed render tog
   await expect(page.locator('.dispatch h2')).toHaveText('酒馆快讯')
   await page.clock.fastForward(9_000)
   await expect(page.locator('.entry').first()).toHaveAttribute('data-game', 'arknights')
-  await expect(page.locator('.entry .drop-tag')).toHaveText('即将飞榜')
+  await expect(page.locator('.entry .drop-tag')).toHaveCount(0)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: '展开酒馆快讯' }).click()
   const dialog = page.getByRole('dialog')
@@ -187,7 +196,7 @@ test('empty day duty, live replacement, forecasting and the joke feed render tog
   await expect(dialog).toHaveAccessibleName('游戏详情')
   await dialog.getByRole('button', { name: '关闭' }).click()
   await page.locator('.entry').first().locator('.game').click()
-  await expect(dialog).toContainText('明日零点预计')
+  await expect(dialog).not.toContainText('即将飞榜')
   await expect(dialog).not.toContainText('置顶')
 })
 

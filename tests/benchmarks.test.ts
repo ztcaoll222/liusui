@@ -42,7 +42,7 @@ test('each threshold expires at its exact boundary and matching amounts remain o
     assert.equal(rows[rank - 1].passes[0].app.tag, tag)
     assert.ok(rows.every((r, i) => r.rank === i + 1 && (!i || r.amount < rows[i - 1].amount)))
     assert.ok(rows.every(r => !benchmarkById.has(r.game.id) || (!r.aboutToDrop && !r.updatedToday)))
-    assert.equal(rows[rank - 1].aboutToDrop, true)
+    assert.equal(rows[rank - 1].aboutToDrop, false)
     if (hours) assert.notEqual(entry(events, now - 1, 'hsr').passes[0].app.tag, tag)
   }
   assert.equal(entry(events, dayStart(start) + DAY, 'hsr').passes.length, 0)
@@ -85,7 +85,7 @@ test('a failed Kugou check short-circuits even a winning single draw or a guaran
     assert.ok(wuwa.amount < kg.amount)
     assert.equal(wuwa.blockedBy?.id, kugou.id)
     assert.deepEqual(wuwa.passes, [])
-    assert.equal(wuwa.aboutToDrop, true)
+    assert.equal(wuwa.aboutToDrop, false)
     const stories = failure(events, now)
     assert.equal(stories.length, 1)
     assert.equal(stories[0].game.id, 'wuwa')
@@ -97,6 +97,7 @@ test('a failed Kugou check short-circuits even a winning single draw or a guaran
   }
   const tomorrow = entry(events, day + DAY)
   assert.equal(tomorrow.rank, tomorrow.closingRank + 10)
+  assert.equal(tomorrow.aboutToDrop, false)
   assert.ok(!tomorrow.blockedBy)
   assert.deepEqual(failure(events, day + DAY), [])
 })
@@ -143,6 +144,8 @@ test('the actual closing ranks survive a collision at 11 and 12 and carry throug
     event('zzz', day + 13 * HOUR), event('arknights', start + DAY)]
   const current = at(events, day + 12 * HOUR)
   assert.deepEqual(current.slice(10, 12).map(r => r.game.id).sort(), ['genshin', 'hsr'])
+  assert.deepEqual(current.filter(r => r.aboutToDrop).map(r => [r.closingRank, r.rank]), [[1, 11]])
+  assert.equal(current[11].droppedToday, true)
   assert.equal(current[12].game.name, '爱奇艺')
   assert.equal(current[13].game.name, '酷狗音乐')
   assert.equal(at(events, day + 13 * HOUR)[13].game.name, '爱奇艺')
@@ -201,16 +204,31 @@ test('a 24-hour streak survives midnight then falls exactly ten from close, unle
     assert.equal(row.rank, 1)
     assert.equal(row.closingRank, 1)
     assert.equal(row.passes[0].until, end)
-    assert.ok(row.updatedYesterday && !row.updatedToday && row.aboutToDrop)
+    assert.ok(row.updatedYesterday && !row.updatedToday && !row.aboutToDrop)
     assert.equal(row.passes.length, 5)
     assert.ok(!bulletins(at(events, now), now).some(n => n.game.id === 'hsr' && n.text.includes('飞榜')))
   }
   const after = entry(events, end, 'hsr')
   assert.equal(after.rank, 11)
-  assert.ok(!after.aboutToDrop && !after.passes.length)
+  assert.ok(after.aboutToDrop && !after.passes.length)
   assert.equal(at(events, end)[0].game, douyin)
   const again = entry([...events, ...combo('hsr', end - HOUR)], end, 'hsr')
   assert.ok(again.updatedToday && again.updatedYesterday)
+  assert.equal(again.aboutToDrop, false)
   assert.equal(again.rank, 1)
   assert.equal(again.passes[0].since, end - HOUR)
+})
+
+test('the former leader loses the badge on relaunch or at the following Beijing midnight', () => {
+  const since = start + DAY
+  const events = combo('hsr', since)
+  const end = since + DAY
+  const nextMidnight = dayStart(end) + DAY
+  assert.ok(entry(events, nextMidnight - 1, 'hsr').aboutToDrop)
+  assert.ok(!entry(events, nextMidnight, 'hsr').aboutToDrop)
+  for (const kind of ['version', 'pool'] as const) {
+    const relaunch = [...events, event('hsr', end + HOUR, kind)]
+    assert.ok(entry(relaunch, end + HOUR - 1, 'hsr').aboutToDrop)
+    assert.ok(!entry(relaunch, end + HOUR, 'hsr').aboutToDrop)
+  }
 })

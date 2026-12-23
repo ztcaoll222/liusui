@@ -41,9 +41,8 @@ function paint(canvas: HTMLCanvasElement, rows: Row[], date: string, sky: HTMLIm
     c.fillRect(53, y, 1090, 2)
     text('#' + r.rank, 58, y + 60, 36, r.rank <= 3 ? violet : gray, 700)
     const tag = r.passes[0]?.app.tag
-    text(r.game.name, 170, y + (tag || r.aboutToDrop ? 43 : 58), 34, ink, 700, false, 323)
+    text(r.game.name, 170, y + (tag ? 43 : 58), 34, ink, 700, false, 323)
     if (tag) text(tag, 171, y + 74, 22, '#bb2853', 600)
-    if (r.aboutToDrop) text('即将飞榜', tag ? 232 : 171, y + 74, 22, '#ae4f14', 600)
     text('#' + r.closingRank, 596, y + 58, 30, gray, 550, true)
     text('¥' + money(r.amount), 920, y + 60, 40, ink, 700, true)
     text(signed(r.percent), 1122, y + 57, 29, r.percent >= 0 ? '#d93457' : '#068266', 600, true, 161)

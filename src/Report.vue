@@ -13,7 +13,7 @@ const date = fullDate(props.now) + ' ' + hm(props.now)
 const name = '水麦数据-模拟战报-' + date.replace(/[: ]/g, '-') + '.png'
 const text = ['水麦数据 · 二游流水榜', '假面愚者酒馆发来战报｜' + date + ' 北京时间', ...props.rows.map(r =>
   '#' + r.rank + ' ' + r.game.name + '  ¥' + money(r.amount) + '（昨收第 ' + r.closingRank + ' 名）'
-  + (r.passes.length ? ' ' + r.passes[0].app.tag : '') + (r.aboutToDrop ? ' 即将飞榜' : '')),
+  + (r.passes.length ? ' ' + r.passes[0].app.tag : '')),
 '全榜均为模拟流水，不代表实际收入。', location.href.split(/[?#]/)[0]].join('\n')
 const manual = shallowRef(false)
 let disposed = false

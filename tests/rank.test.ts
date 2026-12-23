@@ -156,14 +156,14 @@ test('on empty days only the four regulars lead in a shared draw, without false 
   assert.ok(order.size > 1)
   const rows = boardAt(games, events, at + HOUR, new Map())
   assert.equal(rows[0].game.id, active[4].id)
-  assert.equal(rows.filter(r => r.aboutToDrop).length, 1)
+  assert.equal(rows.filter(r => r.aboutToDrop).length, 0)
 })
 
 test('yesterday’s launch takes precedence over regular duty until the next release', () => {
   const list = [event(0, midnight - 1), event(1, midnight - 100), event(0, at + HOUR, 'pool')]
   const rows = boardAt(games, list, at, new Map())
   assert.deepEqual(rows.slice(0, 2).map(r => r.game.id).sort(), ['wuwa', 'zzz'])
-  assert.equal(rows.filter(r => r.aboutToDrop).length, 0)
+  assert.deepEqual(rows.filter(r => r.aboutToDrop).map(r => [r.closingRank, r.rank]), [[1, 11]])
   for (const id of ['genshin', 'hsr']) {
     const row = rows.find(r => r.game.id === id)!
     assert.equal(row.rank, row.closingRank + 10)
@@ -171,8 +171,11 @@ test('yesterday’s launch takes precedence over regular duty until the next rel
   assert.equal(boardAt(games, list, at + HOUR, new Map())[0].game.id, 'genshin')
 })
 
-test('a confirmed midnight opening avoids forecasting a drop for the same game', () => {
-  const row = boardAt(games, [event(1, at), event(1, midnight + DAY, 'pool')], at, new Map())[0]
-  assert.equal(row.updatedToday, true)
-  assert.equal(row.aboutToDrop, false)
+test('a midnight relaunch replaces the previous lead without showing a drop badge', () => {
+  const events = [event(1, at), event(1, midnight + DAY, 'pool')]
+  for (const now of [midnight + DAY - 1, midnight + DAY]) {
+    const row = boardAt(games, events, now, new Map())[0]
+    assert.equal(row.updatedToday, true)
+    assert.equal(row.aboutToDrop, false)
+  }
 })

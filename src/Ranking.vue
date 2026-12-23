@@ -67,8 +67,7 @@ function dateText(row: Row) {
                 </span>
               </span>
               <span class="event-desc">
-                <span v-if="row.aboutToDrop" class="drop-tag"
-                  :title="row.updatedToday ? '次日较收盘回落 10 位，跨日超抖则顺延' : '本轮超抖结束后较昨收回落 10 位'">即将飞榜</span>
+                <span v-if="row.aboutToDrop" class="drop-tag" title="昨收第 1，今报第 11。买量一停，连夜飞榜。">即将飞榜</span>
                 <span class="event-kind">{{ reason(row) }}</span>
                 <span class="event-date">{{ dateText(row) }}</span>
               </span>
