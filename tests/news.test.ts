@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { games, byId } from '../src/catalog.ts'
+import { boardEntries, games, byId } from '../src/catalog.ts'
 import { boardAt } from '../src/board.ts'
 import { bulletins } from '../src/news.ts'
 import { club, debate } from '../src/dispatches.ts'
@@ -38,6 +38,29 @@ test('empty days have duty news without invented releases or falls', () => {
   assert.ok(news[1].text.includes('轮流值班'))
   assert.ok(!news.some(n => n.text.includes('较昨收回落')))
   assert.deepEqual(bulletins([], now), [])
+})
+
+test('the steel basin compares retained value, and both featured jokes stay in the ordinary rotation', () => {
+  const basin = club.hsr.filter(line => line.includes('不锈钢盆'))
+  assert.ok(basin.length >= 2)
+  assert.ok(basin.every(line => /六命/.test(line) && /保值/.test(line) && !/辅助|零轮|打怪/.test(line)))
+  assert.ok(club.hsr.every(line => !line.includes('脸盆')))
+  const rows = boardAt(boardEntries, [{ ...yesterday[0], id: 'bh3', at: now }], now, new Map())
+  const wanted = new Map([['三年，三颗粉球。财务确认，年化一抽。', 'genshin'], ...basin.map(line => [line, 'hsr'] as const)])
+  const seen = new Set<string>()
+  let absent = false
+  for (let step = 0; step < 3000; step++) {
+    const feed = bulletins(rows, now + step * 300_000)
+    const hits = feed.filter(item => wanted.has(item.text))
+    if (!hits.length) absent = true
+    for (const item of hits) {
+      assert.equal(item.game.id, wanted.get(item.text))
+      seen.add(item.text)
+    }
+    if (seen.size === wanted.size && absent) break
+  }
+  assert.ok(absent)
+  assert.equal(seen.size, wanted.size)
 })
 
 test('community additions rotate in the normal pool without guaranteed positions or batches', () => {
