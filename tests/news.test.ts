@@ -63,3 +63,26 @@ test('community additions rotate in the normal pool without guaranteed positions
   assert.equal(seen.size, ids.length * references.length)
   assert.ok(plain && positions.size >= 2)
 })
+
+test('Wuthering Waves lines are distinct, correctly attributed and can appear throughout the feed', () => {
+  const game = 'wuwa'
+  const lines = club[game]
+  assert.equal(new Set(lines).size, lines.length)
+  assert.ok(lines.some(line => line.includes('雪豹')))
+  assert.ok(lines.some(line => line.includes('后方')))
+  const rows = boardAt(games, [], now, new Map())
+  const used = new Set<string>()
+  const batches = new Set<number>()
+  for (let step = 0; step < 4032; step++) {
+    const news = bulletins(rows, now + step * 300_000)
+    news.forEach(({ game: title, text }, index) => {
+      if (!lines.includes(text)) return
+      assert.equal(title.id, game)
+      used.add(text)
+      batches.add(Math.floor(index / 4))
+    })
+    if (used.size === lines.length && batches.size === 4) break
+  }
+  assert.equal(batches.size, 4)
+  assert.equal(used.size, lines.length)
+})
