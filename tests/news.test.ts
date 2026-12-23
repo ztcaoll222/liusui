@@ -39,3 +39,27 @@ test('empty days have duty news without invented releases or falls', () => {
   assert.ok(!news.some(n => n.text.includes('较昨收回落')))
   assert.deepEqual(bulletins([], now), [])
 })
+
+test('community additions rotate in the normal pool without guaranteed positions or batches', () => {
+  const references = ['跳过剧情就是跳过人生', '龙脉', '恶魔公司']
+  const ids = ['genshin', 'hsr']
+  const rows = boardAt(games, [], now, new Map())
+  const available = ids.map(id => rows.find(row => row.game.id === id)!)
+  const ordinary = rows.filter(row => !ids.includes(row.game.id))
+  const feed = [...ordinary, ...available]
+  const positions = new Set<number>()
+  const seen = new Set<string>()
+  let plain = false
+  for (let step = 0; step < 1000; step++) {
+    const news = bulletins(feed, now + step * 5 * 60_000)
+    const hits = news.filter(item => ids.includes(item.game.id)
+      && references.some(term => item.text.includes(term)))
+    if (!hits.length) plain = true
+    for (const item of hits) {
+      positions.add(Math.floor(news.indexOf(item) / 4))
+      for (const term of references) if (item.text.includes(term)) seen.add(item.game.id + term)
+    }
+  }
+  assert.equal(seen.size, ids.length * references.length)
+  assert.ok(plain && positions.size >= 2)
+})
