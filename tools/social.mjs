@@ -49,8 +49,8 @@ try {
     c.restore()
     c.fillStyle = '#42357b'
     c.font = '600 39px "Microsoft YaHei", "PingFang SC", sans-serif'
-    c.fillText('本榜只统计流水，',70,414)
-    c.fillText('不核实有没有人付钱。',70,478)
+    c.fillText('假面愚者做账，阿哈对账。',70,414)
+    c.fillText('对不上就对了。',70,478)
     c.font = '500 25px "Microsoft YaHei", "PingFang SC", sans-serif'
     c.fillStyle = '#6656a2'
     c.fillText('娱乐模拟 · 流水与快讯均为虚构',72,568)

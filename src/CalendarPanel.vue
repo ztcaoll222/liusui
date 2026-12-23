@@ -40,7 +40,7 @@ const sections = computed(() => {
           @click="filter = t.key">{{ t.title }}</button>
       </div>
     </div>
-    <p class="calendar-note">按北京时间展示已知排期和近两周动态。「约」为推算时间，实际以官方公告为准。</p>
+    <p class="calendar-note">酒馆戏单按北京时间编排，收录未来排期和近两周动态。「约」为推算时间，以官方公告为准。</p>
     <div v-for="s in sections" :key="s.at" class="schedule">
       <h3>{{ shortDate(s.at) }} <span>{{ s.title }}</span></h3>
       <button v-for="e in s.list" :key="e.id + e.kind + e.at" class="schedule-line" @click="emit('open', e.id)">
@@ -55,7 +55,7 @@ const sections = computed(() => {
     </div>
     <div v-if="!sections.length" class="empty">
       <SearchX :size="32" /><strong>暂无匹配的排期</strong>
-      <p>未收录的日子不代表游戏没更新。</p>
+      <p>这页戏单还空着。也可能是酒保漏记了。</p>
       <button class="soft" @click="filter = 'all'; emit('reset')">查看全部排期</button>
     </div>
   </section>

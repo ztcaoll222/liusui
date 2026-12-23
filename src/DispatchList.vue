@@ -13,8 +13,8 @@ const stories = computed(() => props.news.slice(batch.value * 4, batch.value * 4
 <template>
   <section class="dispatch" :class="{ panel: !compact }">
     <div class="panel-heading">
-      <h2 v-if="!compact"><Radio :size="20" />水麦快讯</h2>
-      <span v-else>股东来电，未经求证</span>
+      <h2 v-if="!compact"><Radio :size="20" />酒馆快讯</h2>
+      <span v-else>吧台速记 · 三杯以后的消息</span>
       <button class="text-btn" @click="batch = (batch + 1) % Math.ceil(news.length / 4)"><RefreshCw :size="13" />换一批</button>
     </div>
     <ol>
@@ -24,6 +24,6 @@ const stories = computed(() => props.news.slice(batch.value * 4, batch.value * 4
         <p><button @click="$emit('open', item.game.id)">{{ item.game.name }}</button>{{ item.text }}</p>
       </li>
     </ol>
-    <p class="byline">以上快讯均为虚构，仅供娱乐</p>
+    <p class="byline">假面愚者供稿 · 以上快讯均为虚构</p>
   </section>
 </template>

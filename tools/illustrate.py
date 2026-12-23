@@ -1,9 +1,8 @@
 """Draw the header at one logical pixel per two CSS pixels. Requires Pillow."""
-import math
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageColor, ImageFilter
+from PIL import Image, ImageDraw, ImageColor
 
 OUT = Path(__file__).resolve().parent.parent / 'public'
 random.seed(21)
@@ -245,6 +244,37 @@ block(70,48,3,2,'#99abff')
 block(67,51,2,2,'#99abff')
 block(97,53,7,1,'#c5d3ff')
 
+# The innkeeper wears a carnival half-mask tilted up to one side.
+def mask():
+    # Mask ribbons behind the brim
+    hull([(75,38),(85,36),(94,32),(99,31),(96,36),(99,39),(90,40),(81,42)],'#e9496d','#632358',1)
+    hull([(80,39),(91,40),(96,44),(91,44),(90,48),(82,43)],'#a52c57','#642458',1)
+    block(91,36,3,1,'#ffb840')
+    hull([(75,34),(79,20),(85,16),(85,22),(80,31)],'#f45368','#70214e',1)
+    hull([(75,33),(77,23),(79,19),(81,21),(79,30)],'#ffb940','#70214e',1)
+    # Pearl porcelain, coral lining, cutouts and small brass fittings.
+    hull([(49,21),(53,24),(61,26),(67,30),(74,30),(82,33),(89,32),
+          (87,37),(83,42),(79,45),(72,45),(66,41),(61,44),(59,39),
+          (53,37),(49,33),(48,27)],'#ffe7a1','#572050',2)
+    hull([(50,25),(59,28),(65,32),(68,33),(72,32),(80,34),(86,34),
+          (83,39),(79,42),(73,43),(66,38),(61,41),(60,37),(54,35),(50,31)],'#ffffff',None)
+    hull([(51,25),(60,28),(65,31),(63,33),(59,30),(54,30)],'#e53559',None)
+    hull([(67,33),(73,31),(79,33),(85,34),(81,36),(78,35),(73,34),(69,36)],'#e53559',None)
+    hull([(54,30),(58,31),(61,34),(58,34),(55,33)],'#442457',None)
+    hull([(69,37),(73,36),(79,37),(76,39),(72,39)],'#442457',None)
+    p.line([(70,39),(73,41),(77,41)],'#ee3854',1)
+    p.line([(53,33),(56,35),(58,35)],'#ee3854',1)
+    hull([(65,30),(68,31),(68,34),(65,36),(63,33)],'#fdaa27','#ad473a',1)
+    block(65,32,2,1,'#fffbcd')
+    block(81,38,2,2,'#d72d57')
+    block(81,40,1,3,'#f2b336')
+    block(80,43,3,3,'#ffe064')
+    block(81,46,1,2,'#6e233e')
+    block(80,48,3,3,'#e23465')
+    block(81,49,1,1,'#ffce52')
+
+
+mask()
 sky.paste(whale,(386,-1),whale)
 # catch light
 star(462,40,2)
@@ -262,7 +292,9 @@ for x, y in [(428,95),(459,91),(432,87),(359,86),(468,99),(396,91),(497,95),(482
 for x,y,r,s in [(480,74,6,1),(376,82,5,0),(556,91,4,1)]:
     coin(x,y,r,s)
 sky.save(OUT / 'tide.png',optimize=True)
-sky.resize((1200,216), Image.Resampling.NEAREST).save(OUT.parent / '.cache/header.png')
+preview = OUT.parent / '.cache'
+if preview.exists():
+    sky.resize((1200,216), Image.Resampling.NEAREST).save(preview / 'header.png')
 
 # Compact mark for the nav and favicon.
 stamp = Image.new('RGBA',(42,36))
@@ -279,4 +311,8 @@ block(10,14,6,2,'#a99fff')
 block(20,23,4,2,'#ffb4ce')
 block(3,23,4,2,'#ffb4ce')
 block(12,22,3,2,'#26176a')
+hull([(18,8),(22,11),(26,12),(32,14),(29,17),(26,18),(21,16),(19,15)],'#fff8dc','#9f2750',1)
+p.line([(20,11),(23,14),(24,14)],'#dd3555',1)
+block(26,15,3,1,'#8e2856')
+block(25,12,1,2,'#f6a42b')
 stamp.resize((168,144),Image.Resampling.NEAREST).save(OUT/'whale.png')

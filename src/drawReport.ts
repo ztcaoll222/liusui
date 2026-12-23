@@ -19,10 +19,11 @@ function paint(canvas: HTMLCanvasElement, rows: Row[], date: string, sky: HTMLIm
     c.textAlign = right ? 'right' : 'left'
     c.fillText(value, x, y, max)
   }
-  text('水麦数据    /    ' + date + '   北京时间', 53, 65, 26, violet, 700)
+  text('水麦数据    /    假面愚者 · 酒馆战报', 53, 62, 28, violet, 700)
   c.font = '900 74px Title, "Microsoft YaHei", sans-serif'
   c.fillStyle = ink
-  c.fillText('二游流水榜', 49, 158)
+  c.fillText('二游流水榜', 49, 149)
+  text(date + '   北京时间', 54, 193, 25, gray, 600)
   c.fillStyle = 'white'
   c.beginPath()
   c.roundRect(25, 238, 1150, 1045, 28)
@@ -45,7 +46,7 @@ function paint(canvas: HTMLCanvasElement, rows: Row[], date: string, sky: HTMLIm
     text('¥' + money(r.amount), 920, y + 60, 40, ink, 700, true)
     text(signed(r.percent), 1122, y + 57, 29, r.percent >= 0 ? '#d93457' : '#068266', 600, true, 161)
   }
-  text('本榜只统计流水，不核实有没有人付钱。', 47, 1346, 32, ink, 700)
+  text('假面愚者做账，阿哈对账。对不上就对了。', 47, 1346, 32, ink, 700)
   text('所有流水、走势和涨跌均为虚构，不代表实际收入。', 49, 1400, 24, gray)
   text(location.host + location.pathname, 1149, 1399, 25, violet, 600, true, 480)
 }

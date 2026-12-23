@@ -1,6 +1,6 @@
 # 第三方素材与数据来源
 
-项目双许可覆盖本仓库的原创代码、原创文案以及原创鲸鱼、海面插画和奖牌。第三方名称、商标、游戏图标、字体、依赖与外部公告的权利归各自权利人。项目与游戏厂商、七麦和 Apple 没有隶属或合作关系。
+项目双许可覆盖本仓库的原创代码、原创文案以及原创鲸鱼、海面插画和奖牌。第三方名称、商标、游戏图标、字体、依赖与外部公告的权利归各自权利人。假面愚者、阿哈等设定取自《崩坏：星穹铁道》，本项目为玩家创作的同人恶搞网站，与游戏厂商、七麦和 Apple 没有隶属或合作关系。
 
 - 游戏版本取自 [Apple iTunes Search API](https://performance-partners.apple.com/search-api) 的国区 Lookup，只保留版本号与发布时间。
 - 国服卡池排期来自 [二游版本活动时间表](https://www.gameg.site/)（[Oven2002/game-event-gantt](https://github.com/Oven2002/game-event-gantt)）、[EastMG 的 gacha-calendar-core](https://github.com/EastMG/dsh-gacha-calendar) 解析的公告与 Wiki、[TapTap 游戏官方公告](https://www.taptap.cn/)。适用时在事件旁提供原文链接，名称与时间以官方发布为准。

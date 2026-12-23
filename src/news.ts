@@ -21,12 +21,12 @@ function leadStory(row: Row, slot: number) {
     ? reason(row).replace('更新 + 换池', '新版本开池') + '后'
     : '在版本空窗期'
   return caption + '以 ' + money(Math.floor(row.amount / 10000)) + ' 万元领跑。' + choose([
-    '社区已提前结束今日统计，后续波动不影响这张截图。',
-    '多位玩家以股东身份发表获奖感言，暂未收到分红。',
-    '项目组暂未发布喜报，热心玩家已代为披露。',
-    '相关截图已进入各大群聊，预计有效期十分钟。',
-    '分析师建议现在开香槟，等到收盘可能就晚了。',
-    '评论区宣布流水终于能反映游戏质量了。',
+    '酒保建议趁热截图，下一杯端上来时就不一定了。',
+    '三位股东在酒馆发表获奖感言，摘下面具才发现是同一个人。',
+    '正方开了香槟，反方点了重算。酒保把两笔都计入流水。',
+    '愚者们已把喜报贴在酒馆门口，背面印着明日的讣告。',
+    '记者问阿哈怎么看。祂又笑了一声，酒保给涨幅添了个零。',
+    '酒馆左桌宣布流水能代表质量。右桌申请十分钟后再表决。',
   ], String(Math.floor(slot / 10)))
 }
 
@@ -49,7 +49,7 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
     const f = falling[seed % falling.length]
     add(f, '昨收第 ' + f.closingRank + '，今报第 ' + f.rank + '。' + retreat[0])
   } else if (!rows.some(r => r.updatedToday) && rows.length > 1) {
-    add(rows[1], '今日暂无开池消息。原神、崩铁、绝区零和鸣潮轮流值班，昨晚飞走的请假一天。')
+    add(rows[1], '今日戏单暂空。原神、崩铁、绝区零和鸣潮轮流值班，昨晚飞走的免单。')
   }
 
   const team = rows.filter(r => club[r.game.id])

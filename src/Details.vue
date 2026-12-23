@@ -39,13 +39,13 @@ const labels = computed(() => [24, 18, 12, 6, 0].map(v => hm(props.now - DAY / 2
   </section>
   <p class="disclaimer">近 24 小时走势为虚构数据，仅供娱乐。</p>
   <p v-if="row.aboutToDrop" class="drop-note">
-    <span class="drop-tag">即将飞榜</span> 明日零点预计较今晚收盘回落 10 位。建议股东在结算前完成截图，逾期将按自然流量计价。
+    <span class="drop-tag">即将飞榜</span> 明日零点预计较今晚收盘回落 10 位。酒保提醒各位股东，香槟趁早开，截图趁早存。
   </p>
   <p v-else-if="row.updatedYesterday && !row.updatedToday && row.rank - row.closingRank === 10" class="drop-note">
-    买量一停，连夜飞榜。昨收第 {{ row.closingRank }}，今报第 {{ row.rank }}。本院将这 10 位回撤定性为「自然流量压力测试」。
+    买量一停，连夜飞榜。昨收第 {{ row.closingRank }}，今报第 {{ row.rank }}。愚者们管这叫「自然流量压力测试」。阿哈管这叫下半场。
   </p>
   <section v-if="upcoming.length" class="details-list">
-    <h3>登顶预告</h3>
+    <h3>下一幕 · 登顶预告</h3>
     <EventLine v-for="e in upcoming" :key="e.at + e.title" :event="e" :now="now" />
   </section>
   <section class="details-list">

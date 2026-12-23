@@ -83,13 +83,13 @@ function dateText(row: Row) {
       </TransitionGroup>
       <div class="load-more">
         <button v-if="rows.length > limit" class="soft" @click="limit += 20">查看更多（{{ limit }} / {{ rows.length }}）</button>
-        <span v-else>本次统计到此为止，尾款尚未到账。</span>
+        <span v-else>账本到此为止。再往下是愚者们的酒钱。</span>
       </div>
     </div>
     <div v-else class="empty">
       <SearchX v-if="query" :size="32" /><HeartCrack v-else :size="32" />
-      <strong>{{ query ? '没有匹配的游戏' : '暂未发现你的主队' }}</strong>
-      <p>{{ query ? '换个简称试试，也可以试试「星铁」。' : '点亮游戏右侧的星标，即可在本机关注。' }}</p>
+      <strong>{{ query ? '没有匹配的游戏' : '看客，你还没选好主队' }}</strong>
+      <p>{{ query ? '换个简称试试，也可以试试「星铁」。' : '点亮游戏旁的星标，酒馆会在这台设备上给它留座。' }}</p>
       <button class="soft" @click="emit('reset')">{{ query ? '清除搜索' : '去看全部游戏' }}</button>
     </div>
   </section>

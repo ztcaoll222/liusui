@@ -22,7 +22,7 @@ const tabs = [
   { key: 'calendar', name: '更新日历', icon: CalendarDays },
   { key: 'favorites', name: '我的关注', icon: Star },
 ] as const
-const messages = { rule: '统计口径', game: '游戏详情', report: '生成战报', news: '水麦快讯' }
+const messages = { rule: '假面愚者的统计口径', game: '游戏详情', report: '酒馆战报', news: '酒馆快讯' }
 const storeKey = 'shuimai.favorites.v1'
 function restore(): Set<string> {
   try {
@@ -137,7 +137,7 @@ onUnmounted(() => {
     <section class="hero">
       <div class="hero-copy">
         <h1>二游流水榜</h1>
-        <p>本榜只统计流水，<span>不核实有没有人付钱。</span></p>
+        <p>假面愚者做账，阿哈对账。<span>对不上就对了。</span></p>
         <div class="hero-cta">
           <button class="primary" @click="share"><Share2 :size="16" />生成战报</button>
           <span><CalendarDays :size="15" />{{ fullDate(now) }}</span>
@@ -149,7 +149,7 @@ onUnmounted(() => {
       {{ offline ? '排期连接中断' : '排期更新延迟' }}，继续使用 {{ dateTime(snapshot.checkedAt) }} 的快照。
       <button @click="check">重新检查</button>
     </div>
-    <button v-if="headline && tab === 'board' && !cleanQuery" class="ticker" aria-label="展开水麦快讯" @click="modal = 'news'">
+    <button v-if="headline && tab === 'board' && !cleanQuery" class="ticker" aria-label="展开酒馆快讯" @click="modal = 'news'">
       <Radio :size="17" />
       <span><strong>{{ headline.game.name }}</strong>{{ headline.text }}</span>
       <ChevronRight :size="16" />
@@ -165,8 +165,9 @@ onUnmounted(() => {
   </main>
 
   <footer class="wrap footer">
-    <span>水麦数据 · 模拟流水仅供娱乐，与游戏厂商及真实榜单无关。</span>
+    <span>假面愚者 · 酒馆出品｜同人恶搞，流水与快讯均为虚构。</span>
     <span>排期同步 {{ dateTime(snapshot.checkedAt) }}（北京时间）</span>
+    <a href="./third-party.txt" target="_blank" rel="noopener noreferrer">素材许可</a>
     <a href="https://github.com/ztcaoll222/liusui" target="_blank" rel="noopener noreferrer">项目源码</a>
   </footer>
 
