@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
-import { CalendarDays, ChartNoAxesColumn, CircleHelp, Search, Share2, Star, X } from '@lucide/vue'
+import { CalendarDays, ChartNoAxesColumn, ChevronRight, CircleHelp, Radio, Search, Share2, Star, X } from '@lucide/vue'
 import { byId } from './catalog'
 import { searchGames } from './board'
 import { useBoard } from './useBoard'
 import { HOUR, dateTime, fullDate } from './time'
 import Ranking from './Ranking.vue'
 import Sidebar from './Sidebar.vue'
+import DispatchList from './DispatchList.vue'
+import { bulletins } from './news'
 import CalendarPanel from './CalendarPanel.vue'
 import DialogBox from './DialogBox.vue'
 import Details from './Details.vue'
@@ -20,7 +22,7 @@ const tabs = [
   { key: 'calendar', name: '更新日历', icon: CalendarDays },
   { key: 'favorites', name: '我的关注', icon: Star },
 ] as const
-const messages = { rule: '统计口径', game: '游戏详情', report: '生成战报' }
+const messages = { rule: '统计口径', game: '游戏详情', report: '生成战报', news: '水麦快讯' }
 const storeKey = 'shuimai.favorites.v1'
 function restore(): Set<string> {
   try {
@@ -31,6 +33,11 @@ function restore(): Set<string> {
 }
 
 const { rows, paused, now, toggle, snapshot, offline, check } = useBoard()
+const news = computed(() => bulletins(rows.value, now.value))
+const headline = computed(() => {
+  // Rotate on the same clock as the board, so pressing pause also stops the ticker.
+  return news.value[(Math.floor(now.value / 12_000) % 3) + 1] ?? news.value[0]
+})
 const tab = shallowRef<Tab>('board')
 const query = shallowRef('')
 const search = useTemplateRef('search')
@@ -42,7 +49,7 @@ const selected = computed(() => rows.value.find(r => r.game.id === selectedId.va
 const notice = shallowRef('')
 const cleanQuery = computed(() => query.value.trim())
 const late = computed(() => now.value - snapshot.value.checkedAt > 6 * HOUR)
-const upcoming = computed(() => snapshot.value.events.filter(e => e.kind === 'pool' && e.at > now.value).sort((a, b) => a.at - b.at))
+const upcoming = computed(() => snapshot.value.events.filter(e => e.at > now.value).sort((a, b) => a.at - b.at))
 const matches = computed(() => rows.value.filter(r => searchGames(r.game, cleanQuery.value)
   && (tab.value !== 'favorites' || saved.value.has(r.game.id))))
 const calendarEvents = computed(() => {
@@ -129,7 +136,7 @@ onUnmounted(() => {
   <main class="wrap">
     <section class="hero">
       <div class="hero-copy">
-        <div class="headline"><h1>二游流水榜</h1><span>纯属虚构</span></div>
+        <h1>二游流水榜</h1>
         <p>本榜只统计流水，<span>不核实有没有人付钱。</span></p>
         <div class="hero-cta">
           <button class="primary" @click="share"><Share2 :size="16" />生成战报</button>
@@ -142,12 +149,17 @@ onUnmounted(() => {
       {{ offline ? '排期连接中断' : '排期更新延迟' }}，继续使用 {{ dateTime(snapshot.checkedAt) }} 的快照。
       <button @click="check">重新检查</button>
     </div>
+    <button v-if="headline && tab === 'board' && !cleanQuery" class="ticker" aria-label="展开水麦快讯" @click="modal = 'news'">
+      <Radio :size="17" />
+      <span><strong>{{ headline.game.name }}</strong>{{ headline.text }}</span>
+      <ChevronRight :size="16" />
+    </button>
     <div class="layout">
       <CalendarPanel v-if="tab === 'calendar'" :query="cleanQuery" :now="now" :events="calendarEvents" @open="open" @reset="query = ''" />
       <Ranking v-else :now="now" :rows="matches" :paused="paused" :saved="saved" :query="cleanQuery"
         :favorites="tab === 'favorites'" @open="open" @star="star" @toggle="toggle"
         @reset="cleanQuery ? query = '' : switchTo('board')" />
-      <Sidebar :rows="rows" :now="now" :upcoming="upcoming" :calendar="tab === 'calendar'"
+      <Sidebar :news="news" :now="now" :upcoming="upcoming" :calendar="tab === 'calendar'"
         @open="open" @calendar="switchTo('calendar')" />
     </div>
   </main>
@@ -160,6 +172,7 @@ onUnmounted(() => {
 
   <DialogBox v-if="modal" :title="messages[modal]" @close="modal = undefined">
     <Rules v-if="modal === 'rule'" :snapshot="snapshot" />
+    <DispatchList v-else-if="modal === 'news'" compact :news="news" :now="now" @open="open" />
     <Details v-else-if="modal === 'game' && selected" :row="selected" :events="snapshot.events"
       :now="now" :saved="saved.has(selectedId)" @star="star(selectedId)" />
     <Report v-else-if="modal === 'report' && report" :rows="report.rows" :now="report.now" />

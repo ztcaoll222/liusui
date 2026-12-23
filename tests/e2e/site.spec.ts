@@ -14,7 +14,7 @@ const seed = {
     { id: 'hsr', at: at + 5000, kind: 'pool', title: '试验跃迁', source: 'calendar' },
   ],
 }
-const pinned = (page: Page) => page.locator('.entry.pinned')
+const topTwo = (page: Page) => page.locator('.entry:nth-child(-n+2)')
 
 test.beforeEach(async ({ page }) => {
   await page.route(/https:\/\/(?:pp\.myapp\.com|patchwiki\.biligame\.com|img-tc\.tapimg\.com)\//, r => r.abort())
@@ -26,7 +26,8 @@ async function fixture(page: Page) {
   await page.clock.pauseAt(at)
   await page.goto('./', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.entry').first()).toHaveAttribute('data-game', 'hsr')
-  await expect(pinned(page)).toHaveCount(1)
+  await expect(page.getByText('实时流水（元）')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText('置顶')
 }
 
 test('live table advances, crosses a card opening, handles collisions and clears at midnight', async ({ page }) => {
@@ -39,17 +40,21 @@ test('live table advances, crosses a card opening, handles collisions and clears
   const paused = await amount.innerText()
   await page.clock.fastForward(15_000)
   expect(await amount.innerText()).toBe(paused)
-  await expect(pinned(page)).toHaveCount(1)
+  await expect(page.locator('.entry').first()).toHaveAttribute('data-game', 'hsr')
   await page.getByRole('button', { name: '继续模拟' }).click()
-  await expect(pinned(page)).toHaveCount(2)
-  expect(new Set(await pinned(page).evaluateAll(els => els.map(el => el.getAttribute('data-game')))))
+  expect(new Set(await topTwo(page).evaluateAll(els => els.map(el => el.getAttribute('data-game')))))
     .toEqual(new Set(['hsr', 'wuwa']))
   await expect(page.locator('[data-game=hsr] .event-desc')).toContainText('更新 + 换池')
   const amounts = await page.locator('.entry .amount b').allTextContents()
   const values = amounts.map(v => Number(v.replace(/\D/g, '')))
   expect(values).toEqual(values.slice().sort((a, b) => b - a))
   await page.clock.fastForward(16 * HOUR + 10_000)
-  await expect(pinned(page)).toHaveCount(0)
+  const dayAfter = page.locator('[data-rank="11"], [data-rank="12"]')
+  expect(new Set(await dayAfter.evaluateAll(els => els.map(el => el.getAttribute('data-game')))))
+    .toEqual(new Set(['hsr', 'wuwa']))
+  await expect(dayAfter.first().locator('.rank-diff')).toHaveText('▼10')
+  await expect(page.locator('.dispatch')).toContainText('买量一停，连夜飞榜')
+  await expect(page.locator('body')).not.toContainText('置顶')
 })
 
 test('follows survive a reload, search preserves overall rank, and the calendar opens a linked detail', async ({ page }) => {
@@ -136,4 +141,34 @@ test('no viewport overflow or overlapping cells at common and breakpoint widths'
     })
     expect(problems, String(width)).toEqual([])
   }
+})
+
+test('empty day duty, live replacement, forecasting and the joke feed render together', async ({ page }) => {
+  const firstEvent = { id: 'arknights', at: at + 7_000, kind: 'pool', title: '限时寻访', source: 'calendar' }
+  const untilNoon = { ...seed, events: [...seed.events.filter(e => e.at < midnight), firstEvent] }
+  await page.route(/\/data\.json(\?|$)/, r => r.fulfill({ json: untilNoon }))
+  await page.clock.install({ time: at - 5_000 })
+  await page.clock.pauseAt(at)
+  await page.goto('./')
+  await expect(page.locator('.dispatch')).toContainText('轮流值班')
+  const leaders = page.locator('.entry:nth-child(-n+4)')
+  const keys = await leaders.evaluateAll(els => els.map(el => el.getAttribute('data-game')))
+  expect(keys.sort()).toEqual(['genshin', 'hsr', 'wuwa', 'zzz'])
+  await expect(page.locator('.drop-tag')).toHaveCount(0)
+  await expect(page.locator('.hero')).not.toContainText('纯属虚构')
+  await page.clock.fastForward(9_000)
+  await expect(page.locator('.entry').first()).toHaveAttribute('data-game', 'arknights')
+  await expect(page.locator('.entry .drop-tag')).toHaveText('即将飞榜')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: '展开水麦快讯' }).click()
+  const dialog = page.getByRole('dialog')
+  const firstBatch = await dialog.locator('ol').innerText()
+  await dialog.getByRole('button', { name: '换一批' }).click()
+  expect(await dialog.locator('ol').innerText()).not.toBe(firstBatch)
+  await dialog.locator('li p button').first().click()
+  await expect(dialog).toHaveAccessibleName('游戏详情')
+  await dialog.getByRole('button', { name: '关闭' }).click()
+  await page.locator('.entry').first().locator('.game').click()
+  await expect(dialog).toContainText('明日零点预计')
+  await expect(dialog).not.toContainText('置顶')
 })

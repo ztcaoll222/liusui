@@ -4,7 +4,7 @@ import { HOUR } from '../src/time.ts'
 import { isSnapshot, type GameEvent, type Snapshot, type Source } from '../src/types.ts'
 import { readCalendar } from './calendar.ts'
 import { readOfficial } from './announcements.ts'
-import { appleUrl, mergeEvents, timelinePools, timelineUrl, versions } from './sources.ts'
+import { appleUrl, mergeEvents, timelineEvents, timelineUrl, versions } from './sources.ts'
 
 const path = new URL('../public/data.json', import.meta.url)
 const now = Date.now()
@@ -63,7 +63,7 @@ async function collect(source: Exclude<Source, 'manual'>, load: () => Promise<Ga
 const deep = process.env.GITHUB_EVENT_NAME !== 'schedule' || now - base.calendarAt >= 100 * 60_000
 await Promise.all([
   collect('apple', async () => versions((await (await download(appleUrl)).json()).results, now)),
-  collect('timeline', async () => timelinePools(await (await download(timelineUrl)).text(), now)),
+  collect('timeline', async () => timelineEvents(await (await download(timelineUrl)).text(), now)),
   deep && collect('calendar', () => readCalendar(now)),
   (now - base.officialAt >= 5.75 * HOUR || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch')
     && collect('official', () => readOfficial(now)),
@@ -77,7 +77,7 @@ for (const e of manual) {
 snapshot.events = mergeEvents(base.events, [...manual, ...incoming], fresh, now)
 if (!fresh.size) throw Error('各数据源均未更新，保留线上部署')
 snapshot.checkedAt = now
-const titles = new Set(snapshot.events.filter(e => e.kind === 'version').map(e => e.id))
+const titles = new Set(snapshot.events.filter(e => e.source === 'apple').map(e => e.id))
 if (titles.size < games.length) throw Error('缺少版号 ' + games.filter(g => !titles.has(g.id)).map(g => g.name))
 if (!isSnapshot(snapshot)) throw Error('生成的排期未通过结构校验')
 if (now - snapshot.versionsAt > 12 * HOUR) console.warn('完整版本快照已超过 12 小时')

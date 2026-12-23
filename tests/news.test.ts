@@ -1,0 +1,41 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { games, byId } from '../src/catalog.ts'
+import { boardAt } from '../src/board.ts'
+import { bulletins } from '../src/news.ts'
+import { club, debate } from '../src/dispatches.ts'
+import { DAY, HOUR } from '../src/time.ts'
+import type { GameEvent } from '../src/types.ts'
+
+const now = Date.parse('2030-01-21T15:00:00+08:00')
+const yesterday = ['wuwa', 'zzz', 'genshin', 'bh2', 'hlr', 'czn'].map((id, i): GameEvent => ({
+  id, kind: i % 2 ? 'pool' : 'version', source: i % 2 ? 'calendar' : 'apple',
+  at: now - DAY, title: '更新',
+}))
+
+test('dispatches use the right games, actual closing ranks and distinct copy across all four batches', () => {
+  assert.ok(Object.keys(club).every(id => byId.has(id)))
+  for (let i = 0; i < 15; i++) {
+    const time = now + i * HOUR / 12
+    const rows = boardAt(games, yesterday, time, new Map())
+    const news = bulletins(rows, time)
+    assert.equal(news.length, 16)
+    assert.equal(new Set(news.map(n => n.game.id)).size, 16)
+    assert.equal(new Set(news.map(n => n.text)).size, 16)
+    assert.ok(news.every((n, i) => n.at <= now + 2 * HOUR && (!i || n.at < news[i - 1].at)))
+    const drop = rows.find(r => r.game.id === news[1].game.id)!
+    assert.equal(drop.rank - drop.closingRank, 10)
+    assert.ok(news[1].text.includes('昨收第 ' + drop.closingRank + '，今报第 ' + drop.rank))
+    assert.ok(club[news[2].game.id].includes(news[2].text))
+    assert.ok(debate.includes(news[3].text))
+    const all = Object.values(club).flat()
+    assert.ok(news.every(n => !all.includes(n.text) || club[n.game.id]?.includes(n.text)))
+  }
+})
+
+test('empty days have duty news without invented releases or falls', () => {
+  const news = bulletins(boardAt(games, [], now, new Map()), now)
+  assert.ok(news[1].text.includes('轮流值班'))
+  assert.ok(!news.some(n => n.text.includes('较昨收回落')))
+  assert.deepEqual(bulletins([], now), [])
+})

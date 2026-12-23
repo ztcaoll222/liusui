@@ -1,5 +1,5 @@
 import type { Row } from './board'
-import { money, reason, signed } from './board'
+import { money, signed } from './board'
 
 function paint(canvas: HTMLCanvasElement, rows: Row[], date: string, sky: HTMLImageElement) {
   canvas.width = 1200
@@ -23,31 +23,25 @@ function paint(canvas: HTMLCanvasElement, rows: Row[], date: string, sky: HTMLIm
   c.font = '900 74px Title, "Microsoft YaHei", sans-serif'
   c.fillStyle = ink
   c.fillText('二游流水榜', 49, 158)
-  c.save()
-  c.translate(458, 109)
-  c.rotate(-0.09)
-  c.strokeStyle = '#d93961'
-  c.lineWidth = 4
-  c.strokeRect(0, 0, 155, 54)
-  text('纯属虚构', 13, 39, 32, '#d93961', 900)
-  c.restore()
   c.fillStyle = 'white'
   c.beginPath()
   c.roundRect(25, 238, 1150, 1045, 28)
   c.fill()
   text('排名', 60, 300, 24, gray)
   text('游戏', 171, 300, 24, gray)
-  text('模拟流水（元）', 917, 300, 24, gray, 600, true)
+  text('昨收排名', 604, 300, 24, gray, 600, true)
+  text('实时流水（元）', 917, 300, 24, gray, 600, true)
   text('1h 涨跌', 1122, 300, 24, gray, 600, true)
   for (const r of rows) {
     const y = 329 + (r.rank - 1) * 93
-    c.fillStyle = r.pinned ? '#f5f2ff' : '#ffffff'
+    c.fillStyle = '#ffffff'
     c.fillRect(27, y, 1146, 92)
     c.fillStyle = '#eeedf5'
     c.fillRect(53, y, 1090, 2)
     text('#' + r.rank, 58, y + 60, 36, r.rank <= 3 ? violet : gray, 700)
-    text(r.game.name, 170, y + 58, 34, ink, 700, false, r.pinned ? 310 : 454)
-    if (r.pinned) text(reason(r) + '置顶', 620, y + 55, 22, violet, 600, true, 134)
+    text(r.game.name, 170, y + (r.aboutToDrop ? 43 : 58), 34, ink, 700, false, 323)
+    if (r.aboutToDrop) text('即将飞榜', 171, y + 74, 22, '#ae4f14', 600)
+    text('#' + r.closingRank, 596, y + 58, 30, gray, 550, true)
     text('¥' + money(r.amount), 920, y + 60, 40, ink, 700, true)
     text(signed(r.percent), 1122, y + 57, 29, r.percent >= 0 ? '#d93457' : '#068266', 600, true, 161)
   }

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { games, byId } from '../src/catalog.ts'
 import { DAY } from '../src/time.ts'
 import { isSnapshot, type GameEvent } from '../src/types.ts'
-import { calendarPools, mergeEvents, timelinePools, versions } from '../scripts/sources.ts'
+import { calendarPools, mergeEvents, timelineEvents, versions } from '../scripts/sources.ts'
 import { announcements, postEvents } from '../scripts/announcements.ts'
 
 const at = Date.parse('2026-12-23T09:00:00+08:00')
@@ -43,12 +43,12 @@ test('only mainland banners with a dated period and a safe link become scheduled
   const html = '<script id="timeline-data" type="application/json">' + JSON.stringify({
     groups: [group, { ...group, region: { id: 'jp' } }, { ...group, game: { id: 'untracked' } }],
   }) + '</script>'
-  const pools = timelinePools(html, at)
+  const pools = timelineEvents(html, at)
   assert.equal(pools.length, 2)
   assert.equal(pools[0].url, 'https://sr.mihoyo.com/news/1')
   assert.equal(pools[1].at, at + DAY)
   assert.equal(pools[1].url, 'https://www.gameg.site/')
-  assert.throws(() => timelinePools('maintenance', at))
+  assert.throws(() => timelineEvents('maintenance', at))
 })
 
 test('a missing feed preserves previous events and a corrected future date can replace a stale one', () => {
@@ -90,8 +90,37 @@ test('the checked-in or refreshed snapshot contains each tracked game, valid dat
   assert.ok(isSnapshot(data))
   assert.equal(new Set(games.map(g => g.appId)).size, games.length)
   assert.equal(byId.size, games.length)
-  assert.equal(new Set(data.events.filter(e => e.kind === 'version').map(e => e.id)).size, games.length)
+  assert.equal(new Set(data.events.filter(e => e.source === 'apple').map(e => e.id)).size, games.length)
   assert.equal(new Set(data.events.map(e => e.id + e.kind + e.at)).size, data.events.length)
   assert.ok(data.events.every(e => byId.has(e.id)))
   assert.ok(!isSnapshot({ ...data, events: [{ ...sample, url: 'javascript:noop()' }] }))
+})
+
+test('partial outages never erase a future opening for a different game on the same feed', () => {
+  const saved = { ...sample, at: at + DAY }
+  const other = { ...sample, id: 'zzz' }
+  const rows = mergeEvents([saved], [other], new Set(['calendar']), at)
+  assert.deepEqual(rows, [saved, other])
+})
+
+test('a specific source URL survives when the game calendar supplies the better time', () => {
+  const earlier = { ...sample, at: at - 1, source: 'timeline' as const,
+    url: 'https://sr.mihoyo.com/news/1', approximate: true }
+  const rows = mergeEvents([], [earlier, sample], new Set(['timeline', 'calendar']), at)
+  assert.deepEqual(rows, [{ ...sample, url: earlier.url }])
+})
+
+test('confirmed version-only launches are honored and never displace actual Apple versions on the same day', () => {
+  const version = { typeId: 'version', name: '春季版本', start: at, end: at + DAY * 25,
+    sources: ['https://ys.mihoyo.com/main/news/detail/1'], timeCertainty: { start: 'confirmed' } }
+  const html = '<script id="timeline-data">' + JSON.stringify({
+    groups: [{ game: { id: 'genshin-impact' }, region: { id: 'cn' },
+      events: [{ ...version, typeId: 'banner', start: at - DAY }],
+      versions: [version, { ...version, start: at + DAY, timeCertainty: { start: 'estimated' } }] }],
+  }) + '</script>'
+  const parsed = timelineEvents(html, at)
+  assert.equal(parsed.filter(r => r.kind === 'version').length, 1)
+  const apple: GameEvent = { ...sample, id: 'genshin', kind: 'version', source: 'apple', at: at - 1 }
+  const merged = mergeEvents([apple], parsed, new Set(['timeline']), at)
+  assert.deepEqual(merged.filter(r => r.kind === 'version'), [apple])
 })

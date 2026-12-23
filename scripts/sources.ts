@@ -4,7 +4,6 @@ import { DAY, dayStart } from '../src/time.ts'
 import type { GameEvent, Source } from '../src/types.ts'
 
 export const timelineUrl = 'https://www.gameg.site/'
-export const calendarUrl = 'https://github.com/EastMG/dsh-gacha-calendar'
 export const appleUrl = 'https://itunes.apple.com/lookup?country=cn&id=' + games.map(g => g.appId).join(',')
 
 const timelineIds = new Map(Object.entries({
@@ -50,6 +49,7 @@ export function versions(results: AppleApp[], now: number): GameEvent[] {
 interface TimelineGame {
   region: { id: string }
   game: { id: string }
+  versions?: TimelineGame['events']
   events: {
     typeId: string
     name: string
@@ -64,7 +64,7 @@ interface TimelineGame {
 const sites = new Set([
   'ys.mihoyo.com', 'sr.mihoyo.com', 'zzz.mihoyo.com', 'www.miyoushe.com',
   'mc.kurogames.com', 'ak.hypergryph.com', 'endfield.hypergryph.com', 'yh.wanmei.com',
-  'deepspace.papegames.com', 'love.qq.com', 're.bluepoch.com', 'qjnn.qq.com',
+  'dnabbs.yingxiong.com', 'deepspace.papegames.com', 'love.qq.com', 're.bluepoch.com', 'qjnn.qq.com',
   'www.bilibili.com', 'www.taptap.cn', 'www.biligame.com', 'wiki.biligame.com',
 ])
 
@@ -83,7 +83,7 @@ function titleOf(input: string) {
   return String(input || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 100)
 }
 
-export function timelinePools(html: string, now: number): GameEvent[] {
+export function timelineEvents(html: string, now: number): GameEvent[] {
   const body = html.match(/<script\b[^>]*\bid=["']timeline-data["'][^>]*>([\s\S]*?)<\/script>/)?.[1]
   if (!body) throw Error('未找到国服时间表')
   const groups: TimelineGame[] = JSON.parse(body).groups
@@ -91,22 +91,23 @@ export function timelinePools(html: string, now: number): GameEvent[] {
   for (const group of groups) {
     const id = timelineIds.get(group.game?.id)
     if (!id || group.region?.id !== 'cn') continue
-    for (const event of group.events) {
+    for (const event of [...group.events, ...(group.versions ?? [])]) {
+      const kind = event.typeId === 'version' ? 'version' : 'pool'
       const certainty = event.timeCertainty?.start
-      if (event.typeId !== 'banner' || certainty === 'estimated') continue
+      if (kind === 'version' ? certainty !== 'confirmed' : event.typeId !== 'banner' || certainty === 'estimated') continue
       const title = titleOf(event.name)
       if (!title) continue
       const url = event.sources?.find(link) ?? timelineUrl
       for (const period of event.periods?.length ? event.periods : [event]) {
         if (!inWindow(period.start, period.end, now)) continue
         out.push({
-          id, at: period.start, kind: 'pool', title, url, source: 'timeline',
+          id, at: period.start, kind, title, url, source: 'timeline',
           ...(certainty === 'confirmed' ? {} : { approximate: true }),
         })
       }
     }
   }
-  if (!out.length) throw Error('国服时间表没有可用排期')
+  if (!out.some(e => e.kind === 'pool')) throw Error('国服时间表没有可用排期')
   return out
 }
 
@@ -114,14 +115,19 @@ export function calendarPools(records: Record<string, CalendarGame>, now: number
   const out: GameEvent[] = []
   for (const [id, game] of Object.entries(records)) {
     if (!poolIds.has(id) || game.gachaStale || game.gachaFail) continue
-    for (const item of game.gacha ?? []) {
+    const items = game.gacha ?? []
+    for (const item of items) {
       const { startTs: at, endTs: end } = item
       if (!at || !end || !inWindow(at, end, now) || (item.tz && item.tz !== 'Asia/Shanghai')) continue
       const name = titleOf(item.title)
       if (!name || /礼包|签到|任务招募|剧情开放|^开放期间$|招募券组合|月卡招募|^新手|欢迎回来/.test(name)) continue
       const show = titleOf(item.show ?? '')
       const title = (show && !name.includes(show) && show.length < 24 ? name + ' · ' + show : name).slice(0, 110)
-      const approximate = !/[\d][:：]\d{2}/.test((item.raw ?? '').split(/[~～]/)[0]) || /维护|更新后/.test(item.raw ?? '')
+      // Individual UP characters can repeat the primary announcement with
+      // a synthesized clock time. Keep uncertainty from its original wording.
+      const original = items.find(other => other.source === 'primary' && other.startTs === at)
+      const raw = (original ?? item).raw ?? ''
+      const approximate = !/\d[:：]\d{2}/.test(raw.split(/[~～]|\s-\s/)[0]) || /维护|更新后|开服后/.test(raw)
       out.push({ id, kind: 'pool', title, at, source: 'calendar', ...(approximate ? { approximate: true } : {}) })
     }
   }
@@ -132,28 +138,43 @@ export function calendarPools(records: Record<string, CalendarGame>, now: number
 // Prefer an explicit start from an announcement, then the calendar, then a less precise date.
 function priority(event: GameEvent) {
   if (event.source === 'manual') return 10
+  if (event.source === 'apple') return 8
   if (event.source === 'official') return event.approximate ? 2 : 6
   if (event.source === 'timeline') return event.approximate ? 1 : 5
   return event.approximate ? 2 : 3
 }
 
 export function mergeEvents(previous: GameEvent[], incoming: GameEvent[], refreshed: Set<Source>, now: number) {
+  // A provider may partially succeed. Never clear a different game's unreached
+  // opening just because an unrelated title got fresh data.
+  const keyFor = (e: GameEvent) => [e.source, e.id, e.kind].join('/')
+  const current = new Set(incoming.filter(e => refreshed.has(e.source)).map(keyFor))
   const old = previous.filter(e => e.source !== 'manual'
-    && (e.at <= now || !refreshed.has(e.source)))
+    && (e.at <= now || !current.has(keyFor(e))))
   const records = new Map<string, GameEvent>()
+  const references = new Map<string, string>()
   for (const e of [...incoming, ...old]) {
     if (!byId.has(e.id)) continue
     if (e.kind === 'pool' && (e.at < now - 75 * DAY || e.at > now + 45 * DAY)) continue
     const key = [e.id, e.kind, dayStart(e.at)].join('/')
+    if (e.source === 'timeline' && e.url && e.url !== timelineUrl && !references.has(key)) references.set(key, e.url)
     const existing = records.get(key)
     if (!existing || priority(e) > priority(existing)
-      || (e.kind === 'version' && e.at > existing.at)) records.set(key, e)
+      || (e.kind === 'version' && existing.source === e.source && e.at > existing.at)) {
+      records.set(key, e)
+    }
+  }
+
+  // Attribute the announcement even when the game-specific parser had a more precise time.
+  for (const [key, url] of references) {
+    const record = records.get(key)
+    if (record?.source === 'calendar' && !record.url) records.set(key, { ...record, url })
   }
 
   // Keep older versions for the 24 h comparison, plus the current one even for infrequent updates.
   const latest = new Set<string>()
   return [...records.values()].sort((a, b) => b.at - a.at || a.id.localeCompare(b.id, 'en')).filter(e => {
-    if (e.kind === 'pool') return true
+    if (e.source !== 'apple') return true
     const keep = e.at >= now - 75 * DAY || !latest.has(e.id)
     latest.add(e.id)
     return keep

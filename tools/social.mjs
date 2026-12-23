@@ -51,15 +51,9 @@ try {
     c.font = '600 39px "Microsoft YaHei", "PingFang SC", sans-serif'
     c.fillText('本榜只统计流水，',70,414)
     c.fillText('不核实有没有人付钱。',70,478)
-    c.translate(765,85)
-    c.rotate(-.11)
-    c.lineWidth = 6
-    c.strokeStyle = c.fillStyle = '#da345e'
-    c.strokeRect(0,0,278,98)
-    c.lineWidth = 2
-    c.strokeRect(8,8,262,82)
-    c.font = '900 55px Title'
-    c.fillText('纯属虚构',28,69)
+    c.font = '500 25px "Microsoft YaHei", "PingFang SC", sans-serif'
+    c.fillStyle = '#6656a2'
+    c.fillText('娱乐模拟 · 流水与快讯均为虚构',72,568)
     return canvas.toDataURL('image/png').split(',')[1]
   })
   await writeFile(new URL('../public/social.png', import.meta.url), Buffer.from(png, 'base64'))

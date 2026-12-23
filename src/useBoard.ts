@@ -17,7 +17,6 @@ export function useBoard() {
   const windowStart = computed(() => Math.floor(now.value / MINUTE) * MINUTE)
   const history = computed(() => pastDay(games, events.value, windowStart.value))
   const rows = computed(() => boardAt(games, events.value, now.value, history.value))
-  const pinned = computed(() => rows.value.filter(r => r.pinned))
   let lastCheck = 0
   let timer: number
   let pending: Snapshot | undefined
@@ -74,5 +73,5 @@ export function useBoard() {
     document.removeEventListener('visibilitychange', tick)
     window.removeEventListener('online', check)
   })
-  return { snapshot, now, rows, pinned, paused, toggle, offline, check }
+  return { snapshot, now, rows, paused, toggle, offline, check }
 }

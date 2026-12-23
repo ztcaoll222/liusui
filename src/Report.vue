@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, shallowRef } from 'vue'
 import { Check, Copy, Download } from '@lucide/vue'
-import { money, reason, type Row } from './board'
+import { money, type Row } from './board'
 import { fullDate, hm } from './time'
 import { drawReport } from './drawReport'
 
@@ -11,8 +11,8 @@ const error = shallowRef('')
 const copied = shallowRef(false)
 const date = fullDate(props.now) + ' ' + hm(props.now)
 const name = '水麦数据-模拟战报-' + date.replace(/[: ]/g, '-') + '.png'
-const text = ['水麦数据 · 二游流水榜（纯属虚构）', date + ' 北京时间', ...props.rows.map(r =>
-  '#' + r.rank + ' ' + r.game.name + '  ¥' + money(r.amount) + (r.pinned ? ' · ' + reason(r) + '置顶' : '')),
+const text = ['水麦数据 · 二游流水榜', date + ' 北京时间', ...props.rows.map(r =>
+  '#' + r.rank + ' ' + r.game.name + '  ¥' + money(r.amount) + '（昨收第 ' + r.closingRank + ' 名）' + (r.aboutToDrop ? ' 即将飞榜' : '')),
 '全榜均为模拟流水，不代表实际收入。', location.href.split(/[?#]/)[0]].join('\n')
 const manual = shallowRef(false)
 let disposed = false
@@ -41,7 +41,7 @@ onUnmounted(() => {
 
 <template>
   <div class="report">
-    <img v-if="image" :src="image" alt="水麦数据娱乐模拟战报，前十名模拟流水和置顶原因" />
+    <img v-if="image" :src="image" alt="水麦数据娱乐模拟战报，前十名实时流水和昨日名次" />
     <p v-else>{{ error || '正在加盖虚构公章…' }}</p>
     <p v-if="image" class="disclaimer">截取 {{ hm(now) }} 的全榜前十名，可长按图片保存。</p>
     <textarea v-if="manual" readonly aria-label="长按复制文字战报" :value="text" @focus="($event.target as HTMLTextAreaElement).select()" />

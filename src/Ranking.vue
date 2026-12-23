@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import { ArrowUpToLine, ChartNoAxesColumn, HeartCrack, Pause, Play, SearchX, Star } from '@lucide/vue'
+import { ChartNoAxesColumn, HeartCrack, Pause, Play, SearchX, Star } from '@lucide/vue'
 import { money, reason, signed, type Row } from './board'
 import { chinaTime, dayStart, hm, shortDate } from './time'
 import GameIcon from './GameIcon.vue'
@@ -20,18 +20,19 @@ const shown = computed(() => props.rows.slice(0, limit.value))
 
 function dateText(row: Row) {
   if (!row.last) return ''
-  return (row.last.at >= dayStart(props.now) ? hm : shortDate)(row.last.at)
+  const isToday = row.last.at >= dayStart(props.now)
+  return (isToday && row.last.approximate ? '约 ' : '') + (isToday ? hm : shortDate)(row.last.at)
 }
 </script>
 
 <template>
-  <section class="panel board" aria-label="模拟流水排行榜">
+  <section class="panel board" aria-label="实时流水排行榜">
     <div class="panel-heading">
       <h2><ChartNoAxesColumn :size="21" :stroke-width="2.8" />{{ favorites ? '我的关注' : query ? '搜索结果' : '实时排行' }}
         <span class="game-count"><em>国区 iOS</em>{{ rows.length }} 款</span>
       </h2>
       <div class="clock" :class="{ paused }">
-        <i class="live" />{{ paused ? '已暂停' : '实时模拟' }}
+        <i class="live" />{{ paused ? '已暂停' : '实时更新' }}
         <time>{{ chinaTime(now).slice(11, 19) }}</time>
         <button class="round" :aria-label="paused ? '继续模拟' : '暂停模拟'" :title="paused ? '继续模拟' : '暂停模拟'" @click="emit('toggle')">
           <Play v-if="paused" :size="14" fill="currentColor" /><Pause v-else :size="14" fill="currentColor" />
@@ -41,23 +42,28 @@ function dateText(row: Row) {
 
     <div v-if="rows.length">
       <div class="board-grid board-labels" aria-hidden="true">
-        <span>排名</span><span>游戏</span><span>模拟流水（元）</span>
+        <span>排名</span><span>游戏</span><span>实时流水（元）</span>
         <span class="trend">24h 走势</span><span class="change">1h 涨跌</span><span class="watch">关注</span>
       </div>
       <TransitionGroup tag="ol" :css="false" move-class="ranks-move" class="entries">
         <li v-for="row in shown" :key="row.game.id" class="board-grid entry"
-          :class="{ pinned: row.pinned }" :data-game="row.game.id" :data-rank="row.rank">
+          :data-game="row.game.id" :data-rank="row.rank">
           <span class="rank">
             <i v-if="row.rank <= 3" class="medal" :class="'medal-' + row.rank"><span class="sr">{{ row.rank }}</span></i>
             <template v-else>{{ row.rank }}</template>
+            <span v-if="row.closingRank !== row.rank" class="rank-diff"
+              :class="row.closingRank > row.rank ? 'gain' : 'loss'"
+              :title="'昨日收盘第 ' + row.closingRank + ' 名'">
+              {{ row.closingRank > row.rank ? '▲' : '▼' }}{{ Math.abs(row.closingRank - row.rank) }}
+            </span>
           </span>
           <button class="game" :aria-label="'第 ' + row.rank + ' 名，查看' + row.game.name + '详情'" @click="emit('open', row.game.id)">
             <GameIcon :game="row.game" :eager="row.rank <= 8" />
             <span class="name">
               <strong>{{ row.game.name }}</strong>
               <span class="event-desc">
-                <span v-if="row.pinned" class="pin"><ArrowUpToLine :size="11" :stroke-width="2.5" />置顶</span>
-                <span>{{ reason(row) }}</span>
+                <span v-if="row.aboutToDrop" class="drop-tag" title="明日预计较今晚收盘下滑 10 位">即将飞榜</span>
+                <span class="event-kind">{{ reason(row) }}</span>
                 <span class="event-date">{{ dateText(row) }}</span>
               </span>
             </span>

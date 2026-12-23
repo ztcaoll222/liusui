@@ -4,22 +4,26 @@ import { DAY, HOUR, MINUTE, dayStart } from './time.ts'
 
 export const TICK = 3000
 export const DRAW = 10 * MINUTE
+export const NEXT_DAY_DROP = 10
 export const POINTS = 48
+const regulars = new Set(['genshin', 'hsr', 'zzz', 'wuwa'])
 
 export interface Quote {
   game: Game
   version?: GameEvent
   pool?: GameEvent
   last?: GameEvent
-  pinned: boolean
+  updatedToday: boolean
+  updatedYesterday: boolean
   rank: number
   amount: number
 }
 
 export interface Row extends Quote {
+  closingRank: number
+  aboutToDrop: boolean
   history: number[]
   percent: number
-  movement: number
 }
 
 export const tickAt = (ms: number) => Math.floor(ms / TICK) * TICK
@@ -47,7 +51,7 @@ function revenue(row: Quote, time: number, slot: number, groupSize: number) {
   const cycle = drift(id + '/swing/', time, 5 * HOUR)
   const volume = 0.63 * cycle + 0.36 * hour + 0.01 * micro
   // Each member of the leading group owns a disjoint band. Everyone else stays below 25M.
-  if (row.pinned) {
+  if (slot >= 0) {
     const step = 18_000_000 / Math.max(groupSize, 3)
     return 43_000_000 - step * (slot + 1) + volume * step * 0.95
   }
@@ -56,11 +60,17 @@ function revenue(row: Quote, time: number, slot: number, groupSize: number) {
   return (base + 11_300_000 * Math.exp(-elapsed / 3.5)) * (0.66 + volume * 0.58)
 }
 
+function draw(rows: Quote[], time: number) {
+  const key = Math.floor(time / DRAW) + '/'
+  return rows.sort((a, b) => fraction(key + a.game.id) - fraction(key + b.game.id)
+    || a.game.appId - b.game.appId)
+}
+
 export function quotesAt(games: Game[], events: GameEvent[], time: number): Quote[] {
   const today = dayStart(time)
   const byGame = new Map<string, Quote>()
   for (const game of games) {
-    byGame.set(game.id, { game, rank: 0, amount: 0, pinned: false })
+    byGame.set(game.id, { game, rank: 0, amount: 0, updatedToday: false, updatedYesterday: false })
   }
   for (const event of events) {
     if (event.at > time) continue
@@ -68,18 +78,41 @@ export function quotesAt(games: Game[], events: GameEvent[], time: number): Quot
     if (!row) continue
     if ((row[event.kind]?.at ?? 0) < event.at) row[event.kind] = event
     if ((row.last?.at ?? 0) < event.at) row.last = event
-    if (event.at >= today) row.pinned = true
+    if (event.at >= today) row.updatedToday = true
+    else if (event.at >= today - DAY) row.updatedYesterday = true
   }
   const rows = [...byGame.values()]
-  const draw = Math.floor(time / DRAW) + '/'
-  const group = rows.filter(r => r.pinned)
-    .sort((a, b) => fraction(draw + a.game.id) - fraction(draw + b.game.id)
-      || a.game.appId - b.game.appId)
+  const launches = rows.filter(r => r.updatedToday)
+  const leaders = draw(launches.length
+    ? launches
+    : rows.filter(r => regulars.has(r.game.id) && !r.updatedYesterday), time)
+  const closing = draw(rows.filter(r => r.updatedYesterday), today - 1)
+  const falling = closing.filter(r => !r.updatedToday)
   for (const row of rows)
-    row.amount = Math.round(revenue(row, time, group.indexOf(row), group.length))
+    row.amount = Math.round(revenue(row, time, leaders.indexOf(row), leaders.length))
   rows.sort((a, b) => b.amount - a.amount || a.game.appId - b.game.appId)
-  rows.forEach((row, i) => { row.rank = i + 1 })
-  return rows
+
+  // Reserve yesterday's closing rank + 10 before filling ordinary ranks. Keep
+  // repeat launches in the previous draw so other games keep their exact offset.
+  const slots: (Quote | undefined)[] = new Array(rows.length)
+  leaders.forEach((row, i) => { slots[i] = row })
+  let next = leaders.length
+  falling.forEach((row, i) => {
+    const target = closing.indexOf(row) + NEXT_DAY_DROP
+    // When the cohorts overlap or reach the bottom, today's releases go first.
+    const latest = rows.length - (falling.length - i)
+    const index = Math.min(latest, Math.max(next, target))
+    slots[index] = row
+    next = index + 1
+  })
+  const reserved = new Set([...leaders, ...falling])
+  const remaining = rows.filter(r => !reserved.has(r))
+  let cursor = 0
+  // Reuse the sorted amounts, including their live variation, in the new order.
+  return rows.map(({ amount }, i) => {
+    const row = slots[i] ?? remaining[cursor++]
+    return { ...row, rank: i + 1, amount }
+  })
 }
 
 export function pastDay(games: Game[], events: GameEvent[], time: number) {
@@ -92,13 +125,17 @@ export function pastDay(games: Game[], events: GameEvent[], time: number) {
 }
 
 export function boardAt(games: Game[], events: GameEvent[], time: number, history: Map<string, number[]>): Row[] {
+  const tomorrow = dayStart(time) + DAY
+  const relaunches = new Set(events.filter(e => e.at === tomorrow).map(e => e.id))
+  const close = new Map(quotesAt(games, events, dayStart(time) - 1).map(row => [row.game.id, row.rank]))
   const before = new Map(quotesAt(games, events, time - HOUR).map(row => [row.game.id, row]))
   return quotesAt(games, events, time).map(row => {
     const previous = before.get(row.game.id)!
     return {
       ...row,
+      closingRank: close.get(row.game.id)!,
+      aboutToDrop: row.updatedToday && !relaunches.has(row.game.id),
       history: [...(history.get(row.game.id) ?? []), row.amount],
-      movement: previous.rank - row.rank,
       percent: (row.amount / previous.amount - 1) * 100,
     }
   })

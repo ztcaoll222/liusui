@@ -1,10 +1,10 @@
 {
   "schema": 1,
+  "checkedAt": 1797985095694,
+  "versionsAt": 1797985095694,
+  "calendarAt": 1797985095694,
+  "timelineAt": 1797985095694,
   "officialAt": 1797982594660,
-  "checkedAt": 1797982594660,
-  "versionsAt": 1797982594660,
-  "calendarAt": 1797982594660,
-  "timelineAt": 1797982594660,
   "events": [
     {
       "id": "wuwa",
@@ -101,9 +101,11 @@
     {
       "id": "hsr",
       "kind": "pool",
-      "title": "「晴音和鸣」角色活动跃迁：知更鸟•晴歌（记忆•风）",
+      "title": "「晴音和鸣」角色活动跃迁 · 知更鸟•晴歌、艾莲、耀嘉音",
       "at": 1797991200000,
-      "source": "calendar"
+      "source": "calendar",
+      "approximate": true,
+      "url": "https://www.miyoushe.com/sr/article/80382403"
     },
     {
       "id": "hsr",
@@ -179,7 +181,8 @@
       "kind": "pool",
       "title": "角色活动唤取 · 安娜、炽霞、莫特斐、灯灯、爱弥斯、莫宁",
       "at": 1797883200000,
-      "source": "calendar"
+      "source": "calendar",
+      "url": "https://www.taptap.cn/moment/884045222860816879"
     },
     {
       "id": "nikki4",
@@ -191,8 +194,8 @@
     {
       "id": "stellasora",
       "kind": "pool",
-      "title": "「随愿启航的幸福气球」：飞越青空",
-      "at": 1797844200000,
+      "title": "「抓住最闪耀的雪愿星！」：掌间星芒",
+      "at": 1797843600000,
       "source": "calendar"
     },
     {
@@ -389,7 +392,8 @@
       "kind": "pool",
       "title": "「极夜初晓时」110期角色活动祈愿 · 安娜丝塔夏、达妮卡",
       "at": 1797372000000,
-      "source": "calendar"
+      "source": "calendar",
+      "url": "https://ys.mihoyo.com/main/news/detail/168365"
     },
     {
       "id": "genshin",
@@ -496,7 +500,8 @@
       "kind": "pool",
       "title": "「当夜也餍足」活动征集 · 爱丝琳、夏利、恐怖通",
       "at": 1796868000000,
-      "source": "calendar"
+      "source": "calendar",
+      "url": "https://www.bilibili.com/opus/1280029964428640260"
     },
     {
       "id": "zspms",
@@ -699,6 +704,14 @@
       "source": "apple"
     },
     {
+      "id": "duet",
+      "at": 1796108400000,
+      "kind": "version",
+      "title": "汽笛为谁而鸣",
+      "url": "https://dnabbs.yingxiong.com/pc/detail/907391880596032091",
+      "source": "timeline"
+    },
+    {
       "id": "planet",
       "kind": "version",
       "title": "1.0.0",
@@ -763,7 +776,8 @@
       "kind": "pool",
       "title": "「锻砧、行囊与蜜糖」特许寻访 · 小刻、洛茜",
       "at": 1795561200000,
-      "source": "calendar"
+      "source": "calendar",
+      "url": "https://endfield.hypergryph.com/news/8535"
     },
     {
       "id": "endfield",
@@ -850,6 +864,14 @@
       "approximate": true
     },
     {
+      "id": "wuwa",
+      "at": 1794452400000,
+      "kind": "version",
+      "title": "3.8 旧梦凋零的百合",
+      "url": "https://mc.kurogames.com/main/news/detail/5723",
+      "source": "timeline"
+    },
+    {
       "id": "arknights",
       "at": 1794427200000,
       "kind": "pool",
@@ -881,6 +903,14 @@
       "url": "https://sr.mihoyo.com/news/167299",
       "source": "timeline",
       "approximate": true
+    },
+    {
+      "id": "hsr",
+      "at": 1794348000000,
+      "kind": "version",
+      "title": "4.7 此刻，将群星付之一笑",
+      "url": "https://sr.mihoyo.com/news/167296",
+      "source": "timeline"
     },
     {
       "id": "arknights",
@@ -929,6 +959,14 @@
       "url": "https://ys.mihoyo.com/main/news/detail/167191",
       "source": "timeline",
       "approximate": true
+    },
+    {
+      "id": "genshin",
+      "at": 1793743200000,
+      "kind": "version",
+      "title": "7.2 坏灭肇始之时",
+      "url": "https://ys.mihoyo.com/main/news/detail/167159",
+      "source": "timeline"
     },
     {
       "id": "nikki3",
@@ -1039,6 +1077,14 @@
       "url": "https://endfield.hypergryph.com/news/8548",
       "source": "timeline",
       "approximate": true
+    },
+    {
+      "id": "endfield",
+      "at": 1792036800000,
+      "kind": "version",
+      "title": "1.6 丹青渡",
+      "url": "https://endfield.hypergryph.com/news/6094",
+      "source": "timeline"
     },
     {
       "id": "nte",

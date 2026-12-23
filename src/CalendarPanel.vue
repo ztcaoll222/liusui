@@ -48,7 +48,7 @@ const sections = computed(() => {
         <GameIcon :game="byId.get(e.id)!" />
         <span class="name">
           <span><strong>{{ byId.get(e.id)!.name }}</strong><span class="badge" :class="e.kind">{{ eventLabel(e) }}</span></span>
-          <span class="subject">{{ e.kind === 'version' ? 'v' : '' }}{{ e.title }}</span>
+          <span class="subject">{{ e.source === 'apple' ? 'v' : '' }}{{ e.title }}</span>
         </span>
         <ChevronRight :size="17" />
       </button>
