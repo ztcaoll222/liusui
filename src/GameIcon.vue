@@ -2,7 +2,7 @@
 import { shallowRef } from 'vue'
 import icons from './icons.json'
 import type { Game } from './catalog'
-import { fraction } from './board'
+import { fraction } from './lottery'
 
 defineProps<{ game: Game, eager?: boolean }>()
 const urls: Record<string, string> = icons

@@ -1,12 +1,11 @@
 import { benchmarkById, benchmarks, douyin, kugou, type Benchmark, type Game } from './catalog.ts'
+import { douyinEnd, fraction, SINGLE_CHANCE, WUWA_MISS_CHANCE } from './lottery.ts'
 import type { GameEvent } from './types.ts'
 import { DAY, HOUR, MINUTE, dayStart } from './time.ts'
 
 export const TICK = 3000
 export const DRAW = 10 * MINUTE
 export const NEXT_DAY_DROP = 10
-export const SINGLE_CHANCE = 0.25
-export const WUWA_MISS_CHANCE = 0.20
 export const POINTS = 48
 const regulars = new Set(['genshin', 'hsr', 'zzz', 'wuwa'])
 
@@ -31,15 +30,6 @@ export interface Row extends Quote {
 }
 
 export const tickAt = (ms: number) => Math.floor(ms / TICK) * TICK
-
-// A stable draw for every visitor in the same time slot, independent of fetch order.
-export function fraction(key: string) {
-  let x = 2166136261
-  for (let i = 0; i < key.length; i++) x = Math.imul(x ^ key.charCodeAt(i), 16777619)
-  x = Math.imul(x ^ (x >>> 16), 0x7feb352d)
-  x = Math.imul(x ^ (x >>> 15), 0x846ca68b)
-  return ((x ^ (x >>> 16)) >>> 0) / 4294967296
-}
 
 function drift(key: string, time: number, span: number) {
   const part = time / span
@@ -75,45 +65,58 @@ export interface Overtake {
   until: number
 }
 
-function overtakes(id: string, first: Openings, time: number, apps: Benchmark[]) {
-  const day = dayStart(time)
+type Challenge = Pick<Quote, 'passes' | 'blockedBy'>
+
+function challenge(id: string, first: Openings, time: number, apps: Benchmark[]): Challenge {
   const start = Math.min(first.version ?? Infinity, first.pool ?? Infinity)
+  const day = dayStart(start)
+  if (id === 'wuwa' && apps.includes(kugou) && fraction('wuwa/kugou/' + day) < WUWA_MISS_CHANCE)
+    return { passes: [], blockedBy: kugou }
+
   const combo = Math.max(first.version ?? Infinity, first.pool ?? Infinity)
-  const won = fraction('douyin/' + day + '/' + id) < SINGLE_CHANCE
+  const won = apps.includes(douyin) && fraction('douyin/' + day + '/' + id) < SINGLE_CHANCE
+  const singleEnd = won ? douyinEnd(id, start, time) : 0
+  // A combo starts a new streak only when the game isn't already leading.
+  const restart = apps.includes(douyin) && combo <= time && singleEnd <= combo
+  const leadStart = restart ? combo : start
+  const leadEnd = restart ? douyinEnd(id, combo, time) : singleEnd
   const passes: Overtake[] = []
   for (const app of apps) {
-    const single = app.id !== douyin.id || won
-    const expires = start + app.singleHours * HOUR
-    // An uninterrupted lead retains its original start when the second trigger arrives.
-    if (combo <= time) {
-      const until = Math.min(day + DAY, combo + app.comboHours * HOUR)
-      if (time < until) passes.push({ app, since: single && combo <= expires ? start : combo, until })
-    } else if (single && start <= time && time < expires) {
-      passes.push({ app, since: start, until: Math.min(day + DAY, expires) })
+    if (app === douyin) {
+      if (time < leadEnd) passes.push({ app, since: leadStart, until: leadEnd })
+      continue
     }
+    // Beating Douyin necessarily beats every lower app, even across midnight.
+    const singleUntil = Math.max(singleEnd, Math.min(day + DAY, start + app.singleHours * HOUR))
+    const comboUntil = combo <= time ? Math.min(day + DAY, combo + app.comboHours * HOUR) : 0
+    const until = Math.max(leadEnd, singleUntil, comboUntil)
+    if (time < until) passes.push({ app, since: combo <= time && singleUntil < combo ? combo : start, until })
   }
-  return passes
+  return { passes }
 }
 
 // Start with the default app positions. Insert each active group just below
 // the last app it hasn't passed, preserving its draw within that group.
-function layout(size: number, apps: Benchmark[], launches: Launches, closing: Map<string, number>, time: number) {
-  const passes = new Map<string, Overtake[]>()
+function layout(size: number, apps: Benchmark[], launches: Launches, closing: Map<string, number>, time: number, yesterday?: Launches) {
+  const races = new Map<string, Challenge>()
+  for (const [id, first] of launches) races.set(id, challenge(id, first, time, apps))
+  // Carry only a live Douyin streak. A new event today supersedes yesterday.
+  if (yesterday && apps.includes(douyin)) {
+    for (const [id, first] of yesterday) {
+      if (launches.has(id)) continue
+      const race = challenge(id, first, time, apps)
+      if (race.passes[0]?.app === douyin) races.set(id, race)
+    }
+  }
   const groups = new Map<string, string[]>()
-  // One draw per Beijing launch day, including the replay of yesterday's close.
-  const blocked = new Map<string, Benchmark>()
-  if (launches.has('wuwa') && apps.includes(kugou) && fraction('wuwa/kugou/' + dayStart(time)) < WUWA_MISS_CHANCE)
-    blocked.set('wuwa', kugou)
-  for (const id of draw([...launches.keys()], time)) {
-    const ahead = blocked.has(id) ? [] : overtakes(id, launches.get(id)!, time, apps)
-    passes.set(id, ahead)
-    const target = ahead[0]?.app.id ?? ''
+  for (const id of draw([...races.keys()], time)) {
+    const target = races.get(id)!.passes[0]?.app.id ?? ''
     const group = groups.get(target) ?? []
     group.push(id)
     groups.set(target, group)
   }
-  const falling = [...closing].filter(([id]) => !launches.has(id))
-  const slots = Array<string | undefined>(size - apps.length - launches.size - falling.length).fill(undefined)
+  const falling = [...closing].filter(([id]) => !races.has(id))
+  const slots = Array<string | undefined>(size - apps.length - races.size - falling.length).fill(undefined)
   for (const app of apps) slots.splice(app.baseRank - 1, 0, app.id)
   let next = 0
   for (const app of apps) {
@@ -129,12 +132,13 @@ function layout(size: number, apps: Benchmark[], launches: Launches, closing: Ma
     slots.splice(target, 0, id)
     firstFree = target + 1
   }
-  return { slots, passes, blocked }
+  return { slots, races }
 }
 
 function previousClose(size: number, apps: Benchmark[], days: Map<number, Launches>, today: number) {
   // A drop can shift another game's close. Replay only the unbroken run of
-  // launch days ending yesterday; an empty day breaks the dependency.
+  // launch days ending yesterday. A streak lasts at most 24 hours, so an
+  // earlier day's streak has expired by the following day's final millisecond.
   let day = today
   while (days.has(day - DAY)) day -= DAY
   const closing = new Map<string, number>()
@@ -193,7 +197,7 @@ export function quotesAt(games: Game[], events: GameEvent[], time: number): Quot
 
   const closing = previousClose(byGame.size, apps, days, today)
   const current = days.get(today) ?? new Map<string, Openings>()
-  const { slots, passes, blocked } = layout(byGame.size, apps, current, closing, time)
+  const { slots, races } = layout(byGame.size, apps, current, closing, time, days.get(today - DAY))
   const duty = current.size ? [] : draw([...regulars].filter(id => byGame.has(id) && !closing.has(id)), time)
   const reserved = new Set(slots)
   const ordinary: Quote[] = []
@@ -201,8 +205,11 @@ export function quotesAt(games: Game[], events: GameEvent[], time: number): Quot
     const id = row.game.id
     row.updatedToday = current.has(id)
     row.updatedYesterday = closing.has(id)
-    row.passes = passes.get(id) ?? []
-    row.blockedBy = blocked.get(id)
+    const race = races.get(id)
+    if (race) {
+      row.passes = race.passes
+      row.blockedBy = race.blockedBy
+    }
     if (!reserved.has(id) && !duty.includes(id)) {
       row.amount = ordinaryScore(row, time)
       ordinary.push(row)
@@ -239,7 +246,7 @@ export function boardAt(games: Game[], events: GameEvent[], time: number, histor
     return {
       ...row,
       closingRank: close.get(row.game.id)!,
-      aboutToDrop: row.updatedToday && !relaunches.has(row.game.id),
+      aboutToDrop: row.updatedToday ? !relaunches.has(row.game.id) : row.passes.length > 0,
       history: [...(history.get(row.game.id) ?? []), row.amount],
       percent: (row.amount / previous.amount - 1) * 100,
     }

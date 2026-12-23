@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { Star } from '@lucide/vue'
 import { money, overtakeTime, signed, type Row } from './board'
-import { benchmarkById } from './catalog'
+import { benchmarkById, douyin } from './catalog'
 import type { GameEvent } from './types'
-import { DAY, hm } from './time'
+import { DAY, HOUR, hm } from './time'
 import GameIcon from './GameIcon.vue'
 import EventLine from './EventLine.vue'
 import TrendLine from './TrendLine.vue'
@@ -12,6 +12,7 @@ import TrendLine from './TrendLine.vue'
 const props = defineProps<{ row: Row, events: GameEvent[], rows: Row[], now: number, saved: boolean }>()
 defineEmits<{ star: [] }>()
 const app = computed(() => benchmarkById.get(props.row.game.id))
+const streak = computed(() => props.row.passes.find(p => p.app.id === douyin.id))
 const duels = computed(() => {
   if (app.value) return props.rows.flatMap(r => {
     const pass = r.passes.find(p => p.app.id === props.row.game.id)
@@ -53,7 +54,7 @@ const labels = computed(() => [24, 18, 12, 6, 0].map(v => hm(props.now - DAY / 2
   <p v-if="row.blockedBy" class="drop-note">本轮未超过{{ row.blockedBy.name }}。胜方署名 KG，败方也署名 KG。酒保已退回战报，要求双方写全称。</p>
   <section v-if="app || duels.length" class="details-list">
     <h3>{{ app ? '守擂记录' : '超车计时' }}</h3>
-    <p v-if="!duels.length" class="disclaimer">暂无今日冲榜的游戏超过{{ row.game.name }}。两桌股东已一致同意，今天只看游戏分榜。</p>
+    <p v-if="!duels.length" class="disclaimer">暂无冲榜游戏超过{{ row.game.name }}。两桌股东已一致同意，今天只看游戏分榜。</p>
     <table v-else class="duels">
       <thead><tr><th>{{ app ? '领先的游戏' : '已超过' }}</th><th>连续领先</th><th>领先金额</th></tr></thead>
       <tbody>
@@ -62,11 +63,18 @@ const labels = computed(() => [24, 18, 12, 6, 0].map(v => hm(props.now - DAY / 2
         </tr>
       </tbody>
     </table>
-    <p v-if="app" class="disclaimer">{{ app.name }}默认第 {{ app.baseRank }} 名，不参与游戏排期和次日飞榜。只为今日更新或换池的游戏计时。</p>
+    <p v-if="app" class="disclaimer">{{ app.name }}默认第 {{ app.baseRank }} 名，不参与游戏排期和次日飞榜。只为正在冲榜的游戏计时。</p>
+    <p v-else-if="streak" class="disclaimer">
+      本轮超抖已拿下 {{ (streak.until - streak.since) / HOUR }} 小时档，{{ hm(streak.until) }}
+      {{ streak.until - streak.since === DAY ? '满 24 小时结账' : '再掷一次骰子' }}。
+    </p>
     <p v-else class="disclaimer">连续领先自超过各应用时起算。酒保提醒，时长会清零，截图可以传三代。</p>
   </section>
-  <p v-if="row.aboutToDrop" class="drop-note">
-    <span class="drop-tag">即将飞榜</span> 明日零点预计较今晚收盘回落 10 位。酒保提醒各位股东，香槟趁早开，截图趁早存。
+  <p v-if="row.aboutToDrop && !row.updatedToday" class="drop-note">
+    <span class="drop-tag">即将飞榜</span> 跨日超抖中。昨收第 {{ row.closingRank }}，本轮结束后回落 10 位。酒保说可以续杯，不能赖账。
+  </p>
+  <p v-else-if="row.aboutToDrop" class="drop-note">
+    <span class="drop-tag">即将飞榜</span> 明日零点预计较今晚收盘回落 10 位。若仍在超抖，本轮结束后再结账。
   </p>
   <p v-else-if="row.updatedYesterday && !row.updatedToday && row.rank - row.closingRank === 10" class="drop-note">
     买量一停，连夜飞榜。昨收第 {{ row.closingRank }}，今报第 {{ row.rank }}。愚者们管这叫「自然流量压力测试」。阿哈管这叫下半场。

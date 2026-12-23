@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { boardAt, DRAW, fraction, overtakeTime, pastDay, quotesAt, searchGames, SINGLE_CHANCE, WUWA_MISS_CHANCE } from '../src/board.ts'
+import { boardAt, DRAW, overtakeTime, pastDay, quotesAt, searchGames } from '../src/board.ts'
+import { douyinEnd, fraction, SINGLE_CHANCE, WUWA_MISS_CHANCE } from '../src/lottery.ts'
 import { benchmarkById, benchmarks, boardEntries, byId, douyin, games, kugou } from '../src/catalog.ts'
 import { bulletins } from '../src/news.ts'
 import { DAY, dayStart, HOUR, MINUTE } from '../src/time.ts'
@@ -33,38 +34,40 @@ test('five searchable benchmarks occupy default slots, never enter game feeds, a
 })
 
 test('each threshold expires at its exact boundary and matching amounts remain ordered', () => {
-  const events = [event('arknights', start)]
-  for (const [hours, tag, rank] of [[0, '超抖', 1], [1, '超腾', 2], [2, '超云', 5], [4, '超爱', 10], [6, '超狗', 12]] as const) {
+  const events = [event('hsr', start)]
+  for (const [hours, tag, rank] of [[0, '超腾', 2], [2, '超云', 5], [4, '超爱', 10], [6, '超狗', 12]] as const) {
     const now = start + hours * HOUR
     const rows = at(events, now)
-    assert.equal(rows[rank - 1].game.id, 'arknights')
+    assert.equal(rows[rank - 1].game.id, 'hsr')
     assert.equal(rows[rank - 1].passes[0].app.tag, tag)
     assert.ok(rows.every((r, i) => r.rank === i + 1 && (!i || r.amount < rows[i - 1].amount)))
     assert.ok(rows.every(r => !benchmarkById.has(r.game.id) || (!r.aboutToDrop && !r.updatedToday)))
     assert.equal(rows[rank - 1].aboutToDrop, true)
-    if (hours) assert.notEqual(entry(events, now - 1, 'arknights').passes[0].app.tag, tag)
+    if (hours) assert.notEqual(entry(events, now - 1, 'hsr').passes[0].app.tag, tag)
   }
-  assert.equal(entry(events, dayStart(start) + DAY, 'arknights').passes.length, 0)
+  assert.equal(entry(events, dayStart(start) + DAY, 'hsr').passes.length, 0)
   assert.equal(overtakeTime(start, start + 80 * MINUTE), '1 小时 20 分钟')
   assert.equal(overtakeTime(start, start), '不足 1 分钟')
 })
 
-test('first version plus first pool extends once, keeps continuous timers and restarts interrupted timers', () => {
-  const id = 'arknights'
-  const events = [event(id, start + 2 * HOUR, 'version'), event(id, start),
-    event(id, start + 3 * HOUR), event(id, start + 5 * HOUR, 'version')]
-  const second = start + 2 * HOUR
+test('a combo starts one new streak if needed, keeps continuous timers and ignores duplicates', () => {
+  const id = 'zzz'
+  const second = start
+  const events = [event(id, second, 'version'), event(id, start - 2 * HOUR),
+    event(id, start + HOUR), event(id, start + 3 * HOUR, 'version')]
   const rows = entry(events, second, id)
   assert.equal(rows.passes[0].since, second)
-  assert.equal(rows.passes[1].since, start)
+  assert.equal(rows.passes[1].since, start - 2 * HOUR)
   for (const [hours, tag] of [[0, '超抖'], [3, '超腾'], [4, '超云'], [8, '超爱'], [12, '超狗']] as const) {
     const now = second + hours * HOUR
     const row = entry(events, now, id)
     assert.equal(row.passes[0].app.tag, tag)
     assert.deepEqual(row.passes, entry([...events].reverse(), now, id).passes)
   }
-  const early = [event(id, start), event(id, start + HOUR / 2, 'version')]
-  assert.equal(entry(early, start + 2 * HOUR, id).passes[0].since, start)
+  const early = [event('arknights', start), event('arknights', start + HOUR / 2, 'version')]
+  assert.equal(entry(early, start + 2 * HOUR, 'arknights').passes[0].since, start)
+  const late = [event('arknights', start), event('arknights', start + 13 * HOUR, 'version')]
+  assert.equal(entry(late, start + 13 * HOUR, 'arknights').passes[0].since, start + 13 * HOUR)
 })
 
 test('a failed Kugou check short-circuits even a winning single draw or a guaranteed double launch', () => {
@@ -137,21 +140,77 @@ test('same-tier launches share a draw, unaffected by network order, across all f
 test('the actual closing ranks survive a collision at 11 and 12 and carry through consecutive days', () => {
   const day = dayStart(start)
   const events = [...combo('genshin', day - HOUR), ...combo('hsr', day - HOUR),
-    event('zzz', start), event('arknights', start + DAY)]
-  const current = at(events, day)
+    event('zzz', day + 13 * HOUR), event('arknights', start + DAY)]
+  const current = at(events, day + 12 * HOUR)
   assert.deepEqual(current.slice(10, 12).map(r => r.game.id).sort(), ['genshin', 'hsr'])
   assert.equal(current[12].game.name, '爱奇艺')
   assert.equal(current[13].game.name, '酷狗音乐')
-  assert.equal(at(events, start)[13].game.name, '爱奇艺')
-  assert.equal(at(events, start)[14].game.name, '酷狗音乐')
+  assert.equal(at(events, day + 13 * HOUR)[13].game.name, '爱奇艺')
+  assert.equal(at(events, day + 13 * HOUR)[14].game.name, '酷狗音乐')
   for (let i = 0; i < 3; i++) {
     const midnight = day + i * DAY
     const yesterday = quotesAt(boardEntries, events, midnight - 1)
-    const after = at(events, midnight)
+    const after = at(events, midnight + 12 * HOUR)
     for (const old of yesterday.filter(r => r.updatedToday)) {
       const next = after.find(r => r.game.id === old.game.id)!
       assert.equal(next.closingRank, old.rank)
       assert.equal(next.rank, old.rank + 10)
     }
   }
+})
+
+test('only a successful renewal continues past 3, 6 and 12 hours and every streak stops by 24', () => {
+  for (const [offset, totalHours] of [[4, 3], [0, 6], [2, 12], [1, 24]] as const) {
+    const since = start + offset * DAY
+    const events = combo('hsr', since)
+    for (const hours of [3, 6, 12, 24]) {
+      const checkpoint = since + hours * HOUR
+      const before = entry(events, checkpoint - 1, 'hsr')
+      const after = entry(events, checkpoint, 'hsr')
+      assert.equal(before.passes[0]?.app === douyin, hours <= totalHours)
+      assert.equal(after.passes[0]?.app === douyin, hours < totalHours)
+      if (hours <= totalHours) assert.equal(before.passes[0].until, checkpoint)
+      if (hours < totalHours) {
+        assert.equal(after.passes.length, 5)
+        assert.ok(after.passes.every(pass => pass.since === since))
+        assert.equal(after.passes[0].until, since + hours * 2 * HOUR)
+      }
+    }
+    assert.equal(douyinEnd('hsr', since, since + 2 * DAY), since + totalHours * HOUR)
+  }
+})
+
+test('a single launch can pass for three hours and stay above every lower app while extended', () => {
+  const events = [event('arknights', start)]
+  for (const hours of [0, 2, 3, 6, 11]) {
+    const row = entry(events, start + hours * HOUR, 'arknights')
+    assert.equal(row.rank, 1)
+    assert.equal(row.passes.length, 5)
+    assert.ok(row.passes.every(p => p.since === start))
+  }
+  assert.equal(entry(events, start + 12 * HOUR, 'arknights').passes[0].app, kugou)
+})
+
+test('a 24-hour streak survives midnight then falls exactly ten from close, unless relaunched', () => {
+  const since = start + DAY
+  const events = combo('hsr', since)
+  const midnight = dayStart(since) + DAY
+  const end = since + DAY
+  for (const now of [midnight, end - 1]) {
+    const row = entry(events, now, 'hsr')
+    assert.equal(row.rank, 1)
+    assert.equal(row.closingRank, 1)
+    assert.equal(row.passes[0].until, end)
+    assert.ok(row.updatedYesterday && !row.updatedToday && row.aboutToDrop)
+    assert.equal(row.passes.length, 5)
+    assert.ok(!bulletins(at(events, now), now).some(n => n.game.id === 'hsr' && n.text.includes('飞榜')))
+  }
+  const after = entry(events, end, 'hsr')
+  assert.equal(after.rank, 11)
+  assert.ok(!after.aboutToDrop && !after.passes.length)
+  assert.equal(at(events, end)[0].game, douyin)
+  const again = entry([...events, ...combo('hsr', end - HOUR)], end, 'hsr')
+  assert.ok(again.updatedToday && again.updatedYesterday)
+  assert.equal(again.rank, 1)
+  assert.equal(again.passes[0].since, end - HOUR)
 })

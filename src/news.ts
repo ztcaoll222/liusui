@@ -1,5 +1,6 @@
 import type { Row } from './board.ts'
-import { fraction, money, NEXT_DAY_DROP, overtakeTime, reason } from './board.ts'
+import { money, NEXT_DAY_DROP, overtakeTime, reason } from './board.ts'
+import { fraction } from './lottery.ts'
 import { benchmarkById, douyin, kugou, type Game } from './catalog.ts'
 import { calendarLinks } from './calendarLinks.ts'
 import { club, debate, retreat } from './dispatches.ts'
@@ -91,7 +92,7 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
       '记者问榜一今天开了什么池，答曰「直播间许愿池」。',
     ], String(seed)))
   } else add(rows[0], leadStory(rows[0], minute))
-  const falling = rows.filter(r => r.updatedYesterday && !r.updatedToday && r.rank - r.closingRank === NEXT_DAY_DROP)
+  const falling = rows.filter(r => r.updatedYesterday && !r.updatedToday && !r.passes.length && r.rank - r.closingRank === NEXT_DAY_DROP)
   if (falling.length) {
     const f = falling[seed % falling.length]
     add(f, '昨收第 ' + f.closingRank + '，今报第 ' + f.rank + '。' + retreat[0])

@@ -79,9 +79,10 @@ export interface Benchmark extends Game {
   comboHours: number
 }
 
+export const DOUYIN_HOURS = [3, 6, 12, 24] as const
 export const benchmarks: Benchmark[] = [
   { ...game('douyin', '抖音', 1142110895, 'dy 抖 抖音短视频 守门员'),
-    baseRank: 1, tag: '超抖', millions: 38, singleHours: 1, comboHours: 3 },
+    baseRank: 1, tag: '超抖', millions: 38, singleHours: DOUYIN_HOURS[0], comboHours: DOUYIN_HOURS[0] },
   { ...game('tencent-video', '腾讯视频', 458318329, '腾讯视屏 腾讯 txsp txvideo qqvideo 鹅'),
     baseRank: 4, tag: '超腾', millions: 27, singleHours: 2, comboHours: 4 },
   { ...game('netease-music', '网易云音乐', 590338362, '网易云 网易 wyy wyyyy netease music 网抑云'),

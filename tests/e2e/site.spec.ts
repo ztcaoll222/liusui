@@ -29,7 +29,7 @@ async function fixture(page: Page) {
   await expect(page.locator('body')).not.toContainText('置顶')
 }
 
-test('live table advances, crosses a card opening, handles collisions and clears at midnight', async ({ page }) => {
+test('live table crosses a card opening, carries a 24-hour streak and applies each drop at the right time', async ({ page }) => {
   await fixture(page)
   const amount = page.locator('.entry .amount').first()
   const before = await amount.innerText()
@@ -51,11 +51,21 @@ test('live table advances, crosses a card opening, handles collisions and clears
   expect(values).toEqual(values.slice().sort((a, b) => b - a))
   await page.clock.fastForward(16 * HOUR + 10_000)
   await page.getByText('查看更多', { exact: false }).click()
-  const dayAfter = page.locator('[data-rank="22"], [data-rank="23"]')
-  expect(new Set(await dayAfter.evaluateAll(els => els.map(el => el.getAttribute('data-game')))))
-    .toEqual(new Set(['hsr', 'wuwa']))
-  await expect(dayAfter.first().locator('.rank-diff')).toHaveText('▼10')
+  const hsr = page.locator('[data-game=hsr]')
+  await expect(hsr).toHaveAttribute('data-rank', '1')
+  await expect(hsr.locator('.over-tag')).toHaveText('超抖')
+  await expect(page.locator('[data-game=wuwa]')).toHaveAttribute('data-rank', '23')
+  await expect(page.locator('[data-game=wuwa] .rank-diff')).toHaveText('▼10')
   await expect(page.locator('.dispatch')).toContainText('买量一停，连夜飞榜')
+  await hsr.locator('.game').click()
+  await expect(page.getByRole('dialog')).toContainText('跨日超抖中')
+  await expect(page.getByRole('dialog')).toContainText('已拿下 24 小时档')
+  await page.getByRole('button', { name: '关闭' }).click()
+  await page.clock.fastForward(8 * HOUR)
+  await expect(hsr).toHaveAttribute('data-rank', '11')
+  await expect(hsr.locator('.rank-diff')).toHaveText('▼10')
+  await expect(hsr.locator('.over-tag')).toHaveCount(0)
+  await expect(page.locator('[data-game=douyin]')).toHaveAttribute('data-rank', '1')
   await expect(page.locator('body')).not.toContainText('置顶')
 })
 
