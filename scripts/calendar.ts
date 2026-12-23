@@ -1,5 +1,6 @@
 import { createEngine, type Options } from 'gacha-calendar-core'
 import { calendarPools, poolIds } from './sources.ts'
+import { stellaNews, stellaPools } from './stella.ts'
 
 const hosts = new Set([
   'wiki.biligame.com', 'api-takumi-static.mihoyo.com', 'act-api-takumi-static.mihoyo.com',
@@ -49,9 +50,14 @@ export async function readCalendar(now: number) {
   })
   const catalog = await engine.listGames()
   config.set('shown', [...poolIds])
-  config.set('hidden', catalog.filter(g => !poolIds.has(g.id) || !g.source).map(g => g.id))
+  config.set('hidden', catalog.filter(g => !poolIds.has(g.id) || !g.source || g.id === 'stellasora').map(g => g.id))
+  const stella = fetchRaw(stellaNews).then(r => r.json()).then(j => stellaPools(j.data.rows, now))
+    .catch(() => {
+      console.warn('星塔旅人官方公告暂不可用')
+      return []
+    })
   const { games } = await engine.refresh()
-  const dates = calendarPools(games, now)
+  const dates = [...calendarPools(games, now), ...await stella]
   const count = new Set(dates.map(e => e.id)).size
   console.log('游戏公告和 Wiki 当期可用排期', count, '/', catalog.filter(g => poolIds.has(g.id) && g.source).length)
   if (!dates.length) throw Error('全部卡池公告不可用')

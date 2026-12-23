@@ -1,6 +1,6 @@
 # 水麦数据 · 二游流水榜
 
-[打开流水榜](https://ztcaoll222.github.io/liusui/) · [查看更新任务](https://github.com/ztcaoll222/liusui/actions/workflows/update.yml) · [数据快照](https://ztcaoll222.github.io/liusui/data.json)
+[打开流水榜](https://liusui.ztcaoll222.cn/) · [GitHub Pages 备用站](https://ztcaoll222.github.io/liusui/) · [查看更新任务](https://github.com/ztcaoll222/liusui/actions/workflows/update.yml) · [数据快照](https://ztcaoll222.github.io/liusui/data.json)
 
 ![水麦数据，假面愚者做账，阿哈对账。对不上就对了。](public/social.png)
 
@@ -53,6 +53,12 @@ pnpm test:e2e      # 使用本地预览站验证构建结果
 GitHub 可能延迟定时任务。打开的网页每 5 分钟检查一次新快照，已知的未来卡池到点即可触发。部分来源故障时沿用已有记录，全部来源都失败则保留上次部署。若公开仓库长时间无活动导致定时任务停用，可在 Actions 中重新启用并手动运行。
 
 部署到自己的仓库时，选择 **Settings → Pages → GitHub Actions**，检查仓库地址和分享封面地址。工作流使用内置的 GitHub 身份，不需要配置个人令牌。
+
+## Docker 部署
+
+[主站](https://liusui.ztcaoll222.cn/) 使用 [Compose](compose.yaml) 运行。主机 Caddy 负责 HTTPS，回源到本机端口。静态站和数据同步分别在两个无特权容器里运行。
+
+数据容器每 5 分钟检查公开 Pages 快照，校验格式、时间与游戏清单，通过后原子替换。容器按渠道补查过期数据。版本和汇总日历的阈值是 1 小时，游戏公告与 Wiki 为 2.5 小时，TapTap 为 6.5 小时。静态页面代码的发布独立于数据同步。参见 [部署和回滚](deploy/README.md)。
 
 ## 维护
 

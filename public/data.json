@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "checkedAt": 1797985095694,
-  "versionsAt": 1797985095694,
-  "calendarAt": 1797985095694,
-  "timelineAt": 1797985095694,
+  "checkedAt": 1797988041666,
+  "versionsAt": 1797988041666,
+  "calendarAt": 1797988041666,
+  "timelineAt": 1797988041666,
   "officialAt": 1797982594660,
   "events": [
     {
@@ -130,6 +130,15 @@
       "source": "calendar"
     },
     {
+      "id": "stellasora",
+      "kind": "pool",
+      "source": "calendar",
+      "title": "「随愿启航的幸福气球」限时招募开启",
+      "at": 1797930000000,
+      "url": "https://stellasora.yostar.cn/news/5390",
+      "approximate": true
+    },
+    {
       "id": "light",
       "kind": "version",
       "title": "2.0.0",
@@ -190,13 +199,6 @@
       "title": "6.1.2754327",
       "at": 1797846883000,
       "source": "apple"
-    },
-    {
-      "id": "stellasora",
-      "kind": "pool",
-      "title": "「抓住最闪耀的雪愿星！」：掌间星芒",
-      "at": 1797843600000,
-      "source": "calendar"
     },
     {
       "id": "ensemble",

@@ -1,0 +1,35 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:8080 {
+	root * /site
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pp.myapp.com https://patchwiki.biligame.com https://img-tc.tapimg.com; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	}
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@other not path /assets/*
+	header @other Cache-Control "no-cache"
+
+	@live {
+		path /data.json
+		file {
+			root /state
+			try_files /data.json
+		}
+	}
+	handle @live {
+		root * /state
+		file_server
+	}
+	handle {
+		file_server
+	}
+}

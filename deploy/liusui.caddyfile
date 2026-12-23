@@ -1,0 +1,8 @@
+http://liusui.ztcaoll222.cn {
+	redir https://liusui.ztcaoll222.cn{uri} 308
+}
+
+liusui.ztcaoll222.cn {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:18638
+}

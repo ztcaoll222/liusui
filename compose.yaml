@@ -1,0 +1,68 @@
+name: liusui
+
+x-base: &base
+  user: "65532:65532"
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  logging:
+    driver: local
+    options:
+      max-size: "5m"
+      max-file: "3"
+
+services:
+  web:
+    <<: *base
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    mem_limit: 96m
+    ports:
+      - "127.0.0.1:${LIUSUI_PORT:-18638}:8080"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dist:/site:ro
+      - ${LIUSUI_STATE:-./.state}:/state:ro
+    tmpfs:
+      - /config:uid=65532,gid=65532,size=1m
+      - /data:uid=65532,gid=65532,size=1m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:8080/data.json"]
+      interval: 30s
+      start_period: 20s
+      start_interval: 3s
+      timeout: 6s
+      retries: 3
+
+  sync:
+    <<: *base
+    image: ${NODE_IMAGE:-node:24-bookworm-slim}
+    init: true
+    mem_limit: 320m
+    working_dir: /app
+    environment:
+      TZ: Asia/Shanghai
+    command: ["node", "deploy/mirror.ts"]
+    volumes:
+      - ./dist/data.json:/app/initial.json:ro
+      - ./package.json:/app/package.json:ro
+      - ./deploy/mirror.ts:/app/deploy/mirror.ts:ro
+      - ./deploy/replica.ts:/app/deploy/replica.ts:ro
+      - ./src/catalog.ts:/app/src/catalog.ts:ro
+      - ./src/types.ts:/app/src/types.ts:ro
+      - ./src/time.ts:/app/src/time.ts:ro
+      - ./scripts/sources.ts:/app/scripts/sources.ts:ro
+      - ./scripts/calendar.ts:/app/scripts/calendar.ts:ro
+      - ./scripts/refresh.ts:/app/scripts/refresh.ts:ro
+      - ./scripts/announcements.ts:/app/scripts/announcements.ts:ro
+      - ./scripts/stella.ts:/app/scripts/stella.ts:ro
+      - ./node_modules/gacha-calendar-core:/app/node_modules/gacha-calendar-core:ro
+      - ${LIUSUI_STATE:-./.state}:/state
+    healthcheck:
+      test: ["CMD", "node", "-e", "const f=require('node:fs');process.exit(Date.now()-f.statSync('/state/heartbeat').mtimeMs>900000?1:0)"]
+      interval: 60s
+      start_period: 45s
+      start_interval: 3s
+      timeout: 6s
+      retries: 3

@@ -149,8 +149,16 @@ export function mergeEvents(previous: GameEvent[], incoming: GameEvent[], refres
   // opening just because an unrelated title got fresh data.
   const keyFor = (e: GameEvent) => [e.source, e.id, e.kind].join('/')
   const current = new Set(incoming.filter(e => refreshed.has(e.source)).map(keyFor))
-  const old = previous.filter(e => e.source !== 'manual'
-    && (e.at <= now || !current.has(keyFor(e))))
+  const old = previous.filter(e => {
+    // Discard obsolete inferred dates when the matching official notice supplies
+    // the correct opening day. Other historical events remain available.
+    if (e.id === 'stellasora' && !e.url && e.source === 'calendar') {
+      const title = e.title.match(/「[^」]+」/)?.[0]
+      if (title && incoming.some(item => item.id === e.id && item.url
+        && item.title.includes(title) && Math.abs(item.at - e.at) < 3 * DAY)) return false
+    }
+    return e.source !== 'manual' && (e.at <= now || !current.has(keyFor(e)))
+  })
   const records = new Map<string, GameEvent>()
   const references = new Map<string, string>()
   for (const e of [...incoming, ...old]) {

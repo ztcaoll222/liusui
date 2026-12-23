@@ -124,3 +124,18 @@ test('confirmed version-only launches are honored and never displace actual Appl
   const merged = mergeEvents([apple], parsed, new Set(['timeline']), at)
   assert.deepEqual(merged.filter(r => r.kind === 'version'), [apple])
 })
+
+test('a pre-announced pool uses maintenance end and corrects a prior mistaken publication timestamp', async () => {
+  const { stellaPools } = await import('../scripts/stella.ts')
+  const prior: GameEvent = { ...sample, title: '「星光」：测试', id: 'stellasora', at: at - 2 * DAY }
+  const events = stellaPools([
+    { id: 12, title: '12月22日维护更新说明', description: '维护时间 2026年12月22日 11:00 ~ 17:00' },
+    { id: 13, title: '「星光」限时招募开启', description: '招募时间 2026/12/22 维护结束后 ~ 2027/01/05 10:59' },
+    { id: 14, title: '招募纪念活动', description: '活动时间 2026/12/21 19:00 ~ 2027/01/05 10:59' },
+    { id: 15, title: '「星星」限时招募开启', description: '招募时间 2026/12/31 维护结束后 ~ 2027/01/18 10:59' },
+  ], at)
+  assert.equal(events.length, 1)
+  assert.equal(events[0].at, Date.parse('2026-12-22T17:00:00+08:00'))
+  assert.equal(events[0].approximate, true)
+  assert.deepEqual(mergeEvents([prior], events, new Set(['calendar']), at), events)
+})

@@ -7,6 +7,7 @@ github-token*
 node_modules/
 .pnpm-store/
 .cache/
+.state/
 .playwright-cli/
 dist/
 coverage/
