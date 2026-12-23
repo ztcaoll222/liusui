@@ -3,6 +3,18 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { latest, validated, overdue } from '../deploy/replica.ts'
 import { HOUR } from '../src/time.ts'
+import { boardEntries } from '../src/catalog.ts'
+
+test('the deployed image policy permits the icon of every ranked app and game', () => {
+  const icons = JSON.parse(readFileSync(new URL('../src/icons.json', import.meta.url), 'utf8'))
+  const config = readFileSync(new URL('../deploy/Caddyfile', import.meta.url), 'utf8')
+  const allowed = config.match(/img-src ([^;]+)/)?.[1].split(/\s+/) ?? []
+  for (const app of boardEntries) {
+    const url = new URL(icons[app.id])
+    assert.equal(url.protocol, 'https:')
+    assert.ok(allowed.includes(url.origin), app.id + ' icon is blocked')
+  }
+})
 
 const initial = JSON.parse(readFileSync(new URL('../public/data.json', import.meta.url), 'utf8'))
 const data = validated(initial, initial.checkedAt)

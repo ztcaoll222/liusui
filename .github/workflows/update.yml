@@ -2,7 +2,7 @@ name: 刷新排期并发布水麦数据
 on:
   workflow_dispatch:
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '9,39 * * * *'
   push:
     branches: [main]
 

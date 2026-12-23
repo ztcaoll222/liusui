@@ -1,6 +1,6 @@
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { boardAt, pastDay, TICK, tickAt } from './board'
-import { games } from './catalog'
+import { boardEntries } from './catalog'
 import { isSnapshot, type Snapshot } from './types'
 import { MINUTE } from './time'
 declare const __SNAPSHOT__: Snapshot
@@ -15,8 +15,8 @@ export function useBoard() {
   const offline = shallowRef(false)
   const events = computed(() => snapshot.value.events)
   const windowStart = computed(() => Math.floor(now.value / MINUTE) * MINUTE)
-  const history = computed(() => pastDay(games, events.value, windowStart.value))
-  const rows = computed(() => boardAt(games, events.value, now.value, history.value))
+  const history = computed(() => pastDay(boardEntries, events.value, windowStart.value))
+  const rows = computed(() => boardAt(boardEntries, events.value, now.value, history.value))
   let lastCheck = 0
   let timer: number
   let pending: Snapshot | undefined

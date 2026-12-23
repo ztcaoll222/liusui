@@ -69,3 +69,31 @@ export const games: Game[] = [
 ]
 
 export const byId = new Map(games.map(game => [game.id, game]))
+
+// Benchmarks have quotes and watchlist entries, but never enter the game feeds.
+export interface Benchmark extends Game {
+  baseRank: number
+  tag: string
+  millions: number
+  singleHours: number
+  comboHours: number
+}
+
+export const benchmarks: Benchmark[] = [
+  { ...game('douyin', '抖音', 1142110895, 'dy 抖 抖音短视频 守门员'),
+    baseRank: 1, tag: '超抖', millions: 38, singleHours: 1, comboHours: 3 },
+  { ...game('tencent-video', '腾讯视频', 458318329, '腾讯视屏 腾讯 txsp txvideo qqvideo 鹅'),
+    baseRank: 4, tag: '超腾', millions: 27, singleHours: 2, comboHours: 4 },
+  { ...game('netease-music', '网易云音乐', 590338362, '网易云 网易 wyy wyyyy netease music 网抑云'),
+    baseRank: 9, tag: '超云', millions: 17, singleHours: 4, comboHours: 8 },
+  { ...game('iqiyi', '爱奇艺', 393765873, 'aqy 奇艺 桃'),
+    baseRank: 11, tag: '超爱', millions: 13, singleHours: 6, comboHours: 12 },
+  { ...game('kugou', '酷狗音乐', 472208016, '酷狗 kg kgyy'),
+    baseRank: 12, tag: '超狗', millions: 10, singleHours: 24, comboHours: 24 },
+]
+
+export const benchmarkById = new Map(benchmarks.map(app => [app.id, app]))
+export const douyin = benchmarkById.get('douyin')!
+export const kugou = benchmarkById.get('kugou')!
+export const boardEntries = [...benchmarks, ...games]
+export const entryById = new Map(boardEntries.map(entry => [entry.id, entry]))

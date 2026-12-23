@@ -1,6 +1,6 @@
 import type { Row } from './board.ts'
-import { fraction, money, NEXT_DAY_DROP, reason } from './board.ts'
-import type { Game } from './catalog.ts'
+import { fraction, money, NEXT_DAY_DROP, overtakeTime, reason } from './board.ts'
+import { benchmarkById, douyin, kugou, type Game } from './catalog.ts'
 import { calendarLinks } from './calendarLinks.ts'
 import { club, debate, retreat } from './dispatches.ts'
 import { MINUTE } from './time.ts'
@@ -30,6 +30,36 @@ function leadStory(row: Row, slot: number) {
   ], String(Math.floor(slot / 10)))
 }
 
+function raceStory(row: Row, now: number) {
+  const { app, since } = row.passes[0]
+  const endings: Record<string, string[]> = {
+    douyin: [
+      '恭喜各位股东。现在退出游戏去抖音发贺报，可能会资敌。',
+      '酒馆已按小时结算战绩。反方要求改用工作日，并扣除午休。',
+      '贺图刚发到抖音，财务就追了出来。谁给对面投的抖加？',
+      '酒保正在核对秒表。赢的那桌按小时向上取整，输的那桌按天向下取整。',
+    ],
+    'tencent-video': [
+      '股东要求提前看明天的榜。酒保说可以，得开超前点播。',
+      '庆功宴开场前有九十秒广告。贵宾可提前五秒入席。',
+    ],
+    'netease-music': [
+      '乐评区首条热评只有一句话，「你赢的那天，我刚好退坑」。',
+      '股东把贺报设成了单曲循环，财务拒绝将播放次数计入复购。',
+    ],
+    iqiyi: [
+      '庆功宴只开了半桌。另一半正在研究怎么把这份战报投到电视上。',
+      '有股东申请跳过片尾。酒保说再等一下，明天的飞榜预告还没播。',
+    ],
+    kugou: [
+      '酒馆刚响起一声「Hello，酷狗」，股东就把音量调到了最大。',
+      '酒保把庆功曲切成了试听版。三十秒，够各位把图截完了。',
+    ],
+  }
+  return '已超过' + app.name + '，连续领先' + overtakeTime(since, now) + '。'
+    + choose(endings[app.id], app.id + Math.floor(now / (10 * MINUTE)))
+}
+
 export function bulletins(rows: Row[], now: number): Bulletin[] {
   if (!rows.length) return []
   const minute = Math.floor(now / MINUTE)
@@ -39,17 +69,35 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
   const add = (row: Row, text: string) => {
     const n = news.length
     const age = n === 0 ? 0 : n === 1 ? 2 : 5 + (n - 2) * 4
-    news.push({ game: row.game, at: (minute - age) * MINUTE, text })
+    news.push({ game: row.game, at: n === 0 ? now : (minute - age) * MINUTE, text })
     used.add(row.game.id)
   }
 
-  add(rows[0], leadStory(rows[0], minute))
+  const challenger = rows.find(r => r.passes.length)
+  const guard = rows.find(r => r.game.id === kugou.id)
+  const blocked = rows.find(r => r.game.id === 'wuwa' && r.updatedToday && r.blockedBy?.id === kugou.id)
+  if (guard && blocked && blocked.rank > guard.rank) {
+    const line = choose([
+      '股东急报「kg 拉了，连酷狗都打不过」。酒保核对了双方的首字母，郑重登记赛果「KG 负于 KG」。',
+      '前方传来一句「kg 拉了，打不过酷狗」。后方要求提供录音，点开第一句就是「Hello，酷狗」。',
+      '评论席痛批「kg 拉了，连酷狗都打不过」。分析师要求把战报里的 KG 写全，以免胜方认领败方的道歉信。',
+    ], 'kg/' + seed)
+    add(blocked, '止步第 ' + blocked.rank + ' 名。' + line)
+  } else if (challenger) add(challenger, raceStory(challenger, now))
+  else if (rows[0].game.id === douyin.id) {
+    add(rows[0], '以 ' + money(Math.floor(rows[0].amount / 10000)) + ' 万元守住榜首。' + choose([
+      '酒馆收到四份登顶喜报，经核查，四张图都从第二名开始。',
+      '各家股东难得达成共识，今天只看游戏分榜。',
+      '记者问榜一今天开了什么池，答曰「直播间许愿池」。',
+    ], String(seed)))
+  } else add(rows[0], leadStory(rows[0], minute))
   const falling = rows.filter(r => r.updatedYesterday && !r.updatedToday && r.rank - r.closingRank === NEXT_DAY_DROP)
   if (falling.length) {
     const f = falling[seed % falling.length]
     add(f, '昨收第 ' + f.closingRank + '，今报第 ' + f.rank + '。' + retreat[0])
-  } else if (!rows.some(r => r.updatedToday) && rows.length > 1) {
-    add(rows[1], '今日戏单暂空。原神、崩铁、绝区零和鸣潮轮流值班，昨晚飞走的免单。')
+  } else if (!rows.some(r => r.updatedToday)) {
+    const onDuty = rows.find(r => !used.has(r.game.id) && !benchmarkById.has(r.game.id))
+    if (onDuty) add(onDuty, '今日戏单暂空。原神、崩铁、绝区零和鸣潮轮流值班，昨晚飞走的免单。')
   }
 
   const team = rows.filter(r => club[r.game.id])
@@ -60,7 +108,7 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
     return Boolean(row)
   }
   const banter = () => {
-    const pool = rows.filter(r => !used.has(r.game.id))
+    const pool = rows.filter(r => !used.has(r.game.id) && !benchmarkById.has(r.game.id))
     if (!pool.length) return
     const row = pool[Math.floor(fraction(seed + '/game/' + news.length) * Math.min(20, pool.length))]
     const unused = debate.filter(t => !news.some(n => n.text === t))

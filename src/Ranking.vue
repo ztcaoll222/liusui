@@ -42,7 +42,7 @@ function dateText(row: Row) {
 
     <div v-if="rows.length">
       <div class="board-grid board-labels" aria-hidden="true">
-        <span>排名</span><span>游戏</span><span>实时流水（元）</span>
+        <span>排名</span><span>应用</span><span>实时流水（元）</span>
         <span class="trend">24h 走势</span><span class="change">1h 涨跌</span><span class="watch">关注</span>
       </div>
       <TransitionGroup tag="ol" :css="false" move-class="ranks-move" class="entries">
@@ -60,7 +60,12 @@ function dateText(row: Row) {
           <button class="game" :aria-label="'第 ' + row.rank + ' 名，查看' + row.game.name + '详情'" @click="emit('open', row.game.id)">
             <GameIcon :game="row.game" :eager="row.rank <= 8" />
             <span class="name">
-              <strong>{{ row.game.name }}</strong>
+              <span class="name-line">
+                <strong>{{ row.game.name }}</strong>
+                <span v-if="row.passes.length" class="badge over-tag" :title="hm(row.passes[0].since) + ' 起超过' + row.passes[0].app.name">
+                  {{ row.passes[0].app.tag }}
+                </span>
+              </span>
               <span class="event-desc">
                 <span v-if="row.aboutToDrop" class="drop-tag" title="明日预计较今晚收盘下滑 10 位">即将飞榜</span>
                 <span class="event-kind">{{ reason(row) }}</span>
@@ -88,8 +93,8 @@ function dateText(row: Row) {
     </div>
     <div v-else class="empty">
       <SearchX v-if="query" :size="32" /><HeartCrack v-else :size="32" />
-      <strong>{{ query ? '没有匹配的游戏' : '看客，你还没选好主队' }}</strong>
-      <p>{{ query ? '换个简称试试，也可以试试「星铁」。' : '点亮游戏旁的星标，酒馆会在这台设备上给它留座。' }}</p>
+      <strong>{{ query ? '没有匹配的游戏或应用' : '看客，你还没选好主队' }}</strong>
+      <p>{{ query ? '换个简称试试，也可以试试「星铁」。' : '点亮榜单右侧的星标，酒馆会在这台设备上给它留座。' }}</p>
       <button class="soft" @click="emit('reset')">{{ query ? '清除搜索' : '去看全部游戏' }}</button>
     </div>
   </section>

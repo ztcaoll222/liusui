@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import { CalendarDays, ChartNoAxesColumn, ChevronRight, CircleHelp, Radio, Search, Share2, Star, X } from '@lucide/vue'
-import { byId } from './catalog'
+import { benchmarkById, byId, entryById } from './catalog'
 import { searchGames } from './board'
 import { useBoard } from './useBoard'
 import { HOUR, dateTime, fullDate } from './time'
@@ -27,7 +27,7 @@ const storeKey = 'shuimai.favorites.v1'
 function restore(): Set<string> {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(storeKey) || '[]')
-    if (Array.isArray(list)) return new Set(list.filter(id => byId.has(id)))
+    if (Array.isArray(list)) return new Set(list.filter(id => entryById.has(id)))
   } catch { /* Storage is optional. */ }
   return new Set()
 }
@@ -36,7 +36,7 @@ const { rows, paused, now, toggle, snapshot, offline, check } = useBoard()
 const news = computed(() => bulletins(rows.value, now.value))
 const headline = computed(() => {
   // Rotate on the same clock as the board, so pressing pause also stops the ticker.
-  return news.value[(Math.floor(now.value / 12_000) % 3) + 1] ?? news.value[0]
+  return news.value[Math.floor(now.value / 12_000) % 4] ?? news.value[0]
 })
 const tab = shallowRef<Tab>('board')
 const query = shallowRef('')
@@ -46,14 +46,15 @@ const modal = shallowRef<keyof typeof messages>()
 const selectedId = shallowRef('')
 const report = shallowRef<{ now: number, rows: Row[] }>()
 const selected = computed(() => rows.value.find(r => r.game.id === selectedId.value))
+const selectedApp = computed(() => benchmarkById.get(selectedId.value))
 const notice = shallowRef('')
 const cleanQuery = computed(() => query.value.trim())
 const late = computed(() => now.value - snapshot.value.checkedAt > 6 * HOUR)
-const upcoming = computed(() => snapshot.value.events.filter(e => e.at > now.value).sort((a, b) => a.at - b.at))
+const upcoming = computed(() => snapshot.value.events.filter(e => byId.has(e.id) && e.at > now.value).sort((a, b) => a.at - b.at))
 const matches = computed(() => rows.value.filter(r => searchGames(r.game, cleanQuery.value)
   && (tab.value !== 'favorites' || saved.value.has(r.game.id))))
 const calendarEvents = computed(() => {
-  const ids = new Set(matches.value.map(r => r.game.id))
+  const ids = new Set(matches.value.map(r => r.game.id).filter(id => byId.has(id)))
   return snapshot.value.events.filter(e => ids.has(e.id))
 })
 let timeout: number
@@ -69,7 +70,7 @@ function star(id: string) {
   saved.value = next
   try {
     localStorage.setItem(storeKey, JSON.stringify([...next]))
-    toast(next.has(id) ? '已关注 ' + byId.get(id)?.name : '已取消关注')
+    toast(next.has(id) ? '已关注 ' + entryById.get(id)?.name : '已取消关注')
   } catch {
     toast('浏览器限制了存储，本次关注变动仅在当前页面生效')
   }
@@ -123,7 +124,7 @@ onUnmounted(() => {
       </nav>
       <div class="finder" role="search">
         <Search :size="17" />
-        <input ref="search" v-model="query" type="search" maxlength="64" aria-label="搜索游戏" placeholder="搜索游戏" autocomplete="off" />
+        <input ref="search" v-model="query" type="search" maxlength="64" aria-label="搜索游戏或应用" placeholder="游戏 / 应用" autocomplete="off" />
         <button v-if="query" aria-label="清空搜索" @click="query = ''; search?.focus()"><X :size="15" /></button>
         <kbd v-else>/</kbd>
       </div>
@@ -171,10 +172,10 @@ onUnmounted(() => {
     <a href="https://github.com/ztcaoll222/liusui" target="_blank" rel="noopener noreferrer">项目源码</a>
   </footer>
 
-  <DialogBox v-if="modal" :title="messages[modal]" @close="modal = undefined">
+  <DialogBox v-if="modal" :title="modal === 'game' && selectedApp ? '应用详情' : messages[modal]" @close="modal = undefined">
     <Rules v-if="modal === 'rule'" :snapshot="snapshot" />
     <DispatchList v-else-if="modal === 'news'" compact :news="news" :now="now" @open="open" />
-    <Details v-else-if="modal === 'game' && selected" :row="selected" :events="snapshot.events"
+    <Details v-else-if="modal === 'game' && selected" :row="selected" :events="snapshot.events" :rows="rows"
       :now="now" :saved="saved.has(selectedId)" @star="star(selectedId)" />
     <Report v-else-if="modal === 'report' && report" :rows="report.rows" :now="report.now" />
     <div v-if="notice" class="toast" role="status">{{ notice }}</div>
