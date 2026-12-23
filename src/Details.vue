@@ -54,7 +54,7 @@ const labels = computed(() => [24, 18, 12, 6, 0].map(v => hm(props.now - DAY / 2
   <p v-if="row.blockedBy" class="drop-note">本轮未超过{{ row.blockedBy.name }}。胜方署名 KG，败方也署名 KG。酒保已退回战报，要求双方写全称。</p>
   <section v-if="app || duels.length" class="details-list">
     <h3>{{ app ? '守擂记录' : '超车计时' }}</h3>
-    <p v-if="!duels.length" class="disclaimer">暂无冲榜游戏超过{{ row.game.name }}。两桌股东已一致同意，今天只看游戏分榜。</p>
+    <p v-if="!duels.length" class="disclaimer">暂无冲榜游戏超过{{ row.game.name }}。两桌愚者已一致同意，今天只看游戏分榜。</p>
     <table v-else class="duels">
       <thead><tr><th>{{ app ? '领先的游戏' : '已超过' }}</th><th>连续领先</th><th>领先金额</th></tr></thead>
       <tbody>

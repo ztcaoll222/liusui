@@ -40,7 +40,7 @@ function leadStory(row: Row, slot: number) {
     : '在版本空窗期'
   return caption + '以 ' + money(Math.floor(row.amount / 10000)) + ' 万元领跑。' + choose([
     '酒保建议趁热截图，下一杯端上来时就不一定了。',
-    '三位股东在酒馆发表获奖感言，摘下面具才发现是同一个人。',
+    '三位愚者在酒馆发表获奖感言，摘下面具才发现是同一个人。',
     '正方开了香槟，反方点了重算。酒保把两笔都计入流水。',
     '愚者们已把喜报贴在酒馆门口，背面印着明日的讣告。',
     '记者问阿哈怎么看。祂又笑了一声，酒保给涨幅添了个零。',
@@ -52,25 +52,25 @@ function raceStory(row: Row, now: number) {
   const { app, since } = row.passes[0]
   const endings: Record<string, string[]> = {
     douyin: [
-      '恭喜各位股东。现在退出游戏去抖音发贺报，可能会资敌。',
+      '恭喜各位愚者。现在退出游戏去抖音发贺报，可能会资敌。',
       '酒馆已按小时结算战绩。反方要求改用工作日，并扣除午休。',
       '贺图刚发到抖音，财务就追了出来。谁给对面投的抖加？',
       '酒保正在核对秒表。赢的那桌按小时向上取整，输的那桌按天向下取整。',
     ],
     'tencent-video': [
-      '股东要求提前看明天的榜。酒保说可以，得开超前点播。',
+      '愚者要求提前看明天的榜。酒保说可以，得开超前点播。',
       '庆功宴开场前有九十秒广告。贵宾可提前五秒入席。',
     ],
     'netease-music': [
       '乐评区首条热评只有一句话，「你赢的那天，我刚好退坑」。',
-      '股东把贺报设成了单曲循环，财务拒绝将播放次数计入复购。',
+      '愚者把贺报设成了单曲循环，财务拒绝将播放次数计入复购。',
     ],
     iqiyi: [
       '庆功宴只开了半桌。另一半正在研究怎么把这份战报投到电视上。',
-      '有股东申请跳过片尾。酒保说再等一下，明天的飞榜预告还没播。',
+      '有愚者申请跳过片尾。酒保说再等一下，明天的飞榜预告还没播。',
     ],
     kugou: [
-      '酒馆刚响起一声「Hello，酷狗」，股东就把音量调到了最大。',
+      '酒馆刚响起一声「Hello，酷狗」，愚者就把音量调到了最大。',
       '酒保把庆功曲切成了试听版。三十秒，够各位把图截完了。',
     ],
   }
@@ -96,7 +96,7 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
   const blocked = rows.find(r => r.game.id === 'wuwa' && r.updatedToday && r.blockedBy?.id === kugou.id)
   if (guard && blocked && blocked.rank > guard.rank) {
     const line = choose([
-      '股东急报「kg 拉了，连酷狗都打不过」。酒保核对了双方的首字母，郑重登记赛果「KG 负于 KG」。',
+      '愚者急报「kg 拉了，连酷狗都打不过」。酒保核对了双方的首字母，郑重登记赛果「KG 负于 KG」。',
       '前方传来一句「kg 拉了，打不过酷狗」。后方要求提供录音，点开第一句就是「Hello，酷狗」。',
       '评论席痛批「kg 拉了，连酷狗都打不过」。分析师要求把战报里的 KG 写全，以免胜方认领败方的道歉信。',
     ], 'kg/' + seed)
@@ -105,7 +105,7 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
   else if (rows[0].game.id === douyin.id) {
     add(rows[0], '以 ' + money(Math.floor(rows[0].amount / 10000)) + ' 万元守住榜首。' + choose([
       '酒馆收到四份登顶喜报，经核查，四张图都从第二名开始。',
-      '各家股东难得达成共识，今天只看游戏分榜。',
+      '各家愚者难得达成共识，今天只看游戏分榜。',
       '记者问榜一今天开了什么池，答曰「直播间许愿池」。',
     ], String(seed)))
   } else add(rows[0], leadStory(rows[0], minute))
