@@ -17,6 +17,23 @@ function choose(items: string[], key: string) {
   return items[Math.floor(fraction(key) * items.length)]
 }
 
+const featured = new Set(['genshin', 'hsr', 'wuwa'])
+
+function storyPriority(id: string, seed: number) {
+  // Exponential draws give a weighted order without duplicating games.
+  const weight = featured.has(id) ? 5 : 1
+  return -Math.log1p(-fraction(seed + id)) / weight
+}
+
+function gameStory(id: string, seed: number) {
+  const lines = club[id]
+  if (!featured.has(id) || lines.length < 3 || seed % 2 === 0) return choose(lines, id + seed)
+  // Odd rounds skip both adjacent even picks so every visitor sees the same rotation.
+  const previous = choose(lines, id + (seed - 1))
+  const next = choose(lines, id + (seed + 1))
+  return choose(lines.filter(line => line !== previous && line !== next), id + seed)
+}
+
 function leadStory(row: Row, slot: number) {
   const caption = row.updatedToday
     ? reason(row).replace('更新 + 换池', '新版本开池') + '后'
@@ -102,10 +119,11 @@ export function bulletins(rows: Row[], now: number): Bulletin[] {
   }
 
   const team = rows.filter(r => club[r.game.id])
-    .sort((a, b) => fraction(seed + a.game.id) - fraction(seed + b.game.id))
+    .map(row => ({ row, priority: storyPriority(row.game.id, seed) }))
+    .sort((a, b) => a.priority - b.priority)
   const themed = () => {
-    const row = team.find(r => !used.has(r.game.id))
-    if (row) add(row, choose(club[row.game.id], row.game.id + seed))
+    const row = team.find(item => !used.has(item.row.game.id))?.row
+    if (row) add(row, gameStory(row.game.id, seed))
     return Boolean(row)
   }
   const banter = () => {

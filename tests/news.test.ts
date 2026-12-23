@@ -40,6 +40,33 @@ test('empty days have duty news without invented releases or falls', () => {
   assert.deepEqual(bulletins([], now), [])
 })
 
+test('the three featured games get more themed stories without fixed slots or back-to-back repeats', () => {
+  const ids = ['genshin', 'hsr', 'wuwa']
+  const rows = boardAt(boardEntries, [], now, new Map())
+  // Keep all three eligible for the first themed slot, outside the duty and banter picks.
+  const feed = [...rows.filter(r => !ids.includes(r.game.id)), ...rows.filter(r => ids.includes(r.game.id))]
+  const counts = new Map<string, number>()
+  const rounds = 2016
+  let previous = new Set<string>()
+  for (let i = 0; i < rounds; i++) {
+    const time = now + i * 300_000
+    const stories = bulletins(feed, time)
+    const first = stories[2]
+    assert.ok(club[first.game.id].includes(first.text))
+    counts.set(first.game.id, (counts.get(first.game.id) ?? 0) + 1)
+    const current = new Set(stories.filter(s => ids.includes(s.game.id) && club[s.game.id].includes(s.text))
+      .map(s => s.text))
+    assert.ok([...current].every(line => !previous.has(line)))
+    previous = current
+    if (i % 100 === 0)
+      assert.deepEqual(bulletins(feed, time + 3000).map(s => s.text), stories.map(s => s.text))
+  }
+  const total = ids.reduce((sum, id) => sum + (counts.get(id) ?? 0), 0)
+  assert.ok(total > rounds * 0.32 && total < rounds * 0.46)
+  assert.ok(ids.every(id => counts.get(id)! > rounds * 0.09))
+  assert.ok(counts.size >= 20)
+})
+
 test('the steel basin compares retained value, and both featured jokes stay in the ordinary rotation', () => {
   const basin = club.hsr.filter(line => line.includes('不锈钢盆'))
   assert.ok(basin.length >= 2)
